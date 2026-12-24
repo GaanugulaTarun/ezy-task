@@ -1,0 +1,8422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>SAVEN — Rural Energy Assistant</title>
+
+<style>
+*{
+    box-sizing:border-box;
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+    margin:0;
+    font-family:Inter,Segoe UI,Arial,sans-serif;
+    color:#17362b;
+    background:
+        radial-gradient(circle at 10% 10%,#fff6c9 0,transparent 25%),
+        radial-gradient(circle at 90% 15%,#d9f8e7 0,transparent 28%),
+        radial-gradient(circle at 50% 90%,#dff3ff 0,transparent 30%),
+        linear-gradient(135deg,#f7fff9,#effaff);
+    min-height:100vh;
+}
+
+/* ================================
+   SPLASH SCREEN
+================================ */
+
+#splash{
+    position:fixed;
+    inset:0;
+    z-index:5000;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:
+        radial-gradient(circle at center,#fffbd9 0%,#eafaf0 35%,#dff4ff 100%);
+    overflow:hidden;
+}
+
+.splashGlow{
+    position:absolute;
+    width:500px;
+    height:500px;
+    border-radius:50%;
+    background:radial-gradient(circle,#ffe36b55,transparent 65%);
+    animation:pulseGlow 2s infinite alternate;
+}
+
+@keyframes pulseGlow{
+    from{transform:scale(.85);opacity:.6}
+    to{transform:scale(1.15);opacity:1}
+}
+
+.splashContent{
+    position:relative;
+    z-index:2;
+    text-align:center;
+    animation:splashIn 1s ease;
+}
+
+@keyframes splashIn{
+    from{
+        opacity:0;
+        transform:scale(.7);
+    }
+    to{
+        opacity:1;
+        transform:scale(1);
+    }
+}
+
+.splashLogo{
+    width:125px;
+    height:125px;
+    margin:auto;
+    border-radius:50%;
+    display:grid;
+    place-items:center;
+    font-size:64px;
+    background:
+        linear-gradient(145deg,#fff,#fff5a8);
+    box-shadow:
+        0 0 0 10px #ffffff66,
+        0 20px 60px #0c8d4a22;
+}
+
+.splashName{
+    margin-top:20px;
+    font-size:48px;
+    font-weight:1000;
+    letter-spacing:4px;
+    color:#087746;
+}
+
+.splashTag{
+    margin-top:8px;
+    font-size:13px;
+    color:#66776e;
+    letter-spacing:1px;
+}
+
+.splashLine{
+    width:90px;
+    height:4px;
+    border-radius:10px;
+    margin:20px auto 0;
+    background:linear-gradient(90deg,#15995a,#ffd33d,#15995a);
+}
+
+/* ================================
+   TOP BAR
+================================ */
+
+.top{
+    height:66px;
+    background:#ffffffee;
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid #dcebe4;
+    display:flex;
+    align-items:center;
+    padding:0 24px;
+    position:sticky;
+    top:0;
+    z-index:20;
+}
+
+.hamb{
+    width:42px;
+    height:42px;
+    border:0;
+    border-radius:10px;
+    background:#eaf8ef;
+    color:#087746;
+    font-size:21px;
+    cursor:pointer;
+    margin-right:14px;
+}
+
+.brand{
+    font-weight:900;
+    color:#087746;
+    font-size:20px;
+}
+
+.brand small{
+    color:#87938d;
+    font-size:10px;
+    font-weight:500;
+    margin-left:6px;
+}
+
+/* SAVEN logo images */
+.saven-nav-logo{
+    display:block;
+    width:155px;
+    height:44px;
+    object-fit:contain;
+    object-position:left center;
+}
+
+.saven-splash-logo{
+    display:block;
+    width:min(420px,85vw);
+    max-height:190px;
+    object-fit:contain;
+    margin:0 auto 20px;
+}
+
+.topright{
+    margin-left:auto;
+    display:flex;
+    gap:10px;
+    align-items:center;
+}
+
+.langSelect{
+    border:1px solid #dce9e2;
+    background:#f5faf7;
+    color:#087746;
+    padding:8px 10px;
+    border-radius:9px;
+    font-size:11px;
+    cursor:pointer;
+    outline:none;
+}
+
+.profileIcon{
+    width:36px;
+    height:36px;
+    border-radius:50%;
+    background:#087746;
+    color:white;
+    display:grid;
+    place-items:center;
+    font-size:20px;
+}
+
+/* ================================
+   DRAWER
+================================ */
+
+.drawer{
+    position:fixed;
+    z-index:50;
+    left:0;
+    top:0;
+    bottom:0;
+    width:315px;
+    background:#fff;
+    transform:translateX(-105%);
+    transition:.25s;
+    padding:22px;
+    box-shadow:15px 0 45px #0002;
+}
+
+.drawer.open{
+    transform:none;
+}
+
+.shade{
+    position:fixed;
+    inset:0;
+    background:#12372b66;
+    z-index:40;
+    display:none;
+}
+
+.shade.show{
+    display:block;
+}
+
+.drawerhead{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.close{
+    border:0;
+    background:#f1f6f3;
+    border-radius:8px;
+    padding:9px;
+    cursor:pointer;
+}
+
+.drawerprofile{
+    margin:25px 0;
+    background:#effaf3;
+    border-radius:14px;
+    padding:14px;
+}
+
+.drawer nav{
+    display:grid;
+    gap:5px;
+}
+
+.drawer nav button{
+    border:0;
+    background:#fff;
+    text-align:left;
+    padding:14px;
+    border-radius:10px;
+    font-size:14px;
+    color:#55645d;
+    cursor:pointer;
+}
+
+.drawer nav button:hover{
+    background:#e9f8ef;
+    color:#087746;
+    font-weight:800;
+}
+
+.drawertip{
+    position:absolute;
+    bottom:25px;
+    background:#f0faf3;
+    padding:13px;
+    border-radius:11px;
+    font-size:11px;
+    color:#607169;
+}
+
+.drawertip b,
+.drawertip small{
+    display:block;
+}
+
+.drawertip small{
+    margin-top:4px;
+}
+
+/* ================================
+   PROFESSIONAL ENERGY BACKGROUND
+================================ */
+
+.energyDecoration{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    overflow:hidden;
+    z-index:-1;
+    background:
+        radial-gradient(circle at 75% 12%,rgba(255,222,92,.16),transparent 24%),
+        radial-gradient(circle at 10% 72%,rgba(55,188,118,.11),transparent 27%),
+        radial-gradient(circle at 88% 82%,rgba(65,166,255,.10),transparent 24%),
+        linear-gradient(135deg,#f7fffb 0%,#edf8f3 48%,#eef8ff 100%);
+}
+
+.energyGrid{
+    position:absolute;
+    inset:-10%;
+    opacity:.34;
+    background-image:
+        linear-gradient(rgba(23,103,76,.055) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(23,103,76,.055) 1px,transparent 1px);
+    background-size:52px 52px;
+    transform:
+        perspective(700px)
+        rotateX(66deg)
+        scale(1.35)
+        translateY(23%);
+    transform-origin:center bottom;
+    animation:gridDrift 18s linear infinite;
+}
+
+.energyHorizon{
+    position:absolute;
+    left:-10%;
+    right:-10%;
+    bottom:-8%;
+    height:42%;
+    border-radius:50% 50% 0 0;
+    background:
+        linear-gradient(
+            180deg,
+            rgba(122,205,150,.16),
+            rgba(122,205,150,.02) 75%,
+            transparent
+        ),
+        radial-gradient(
+            ellipse at center,
+            rgba(70,186,118,.08),
+            transparent 65%
+        );
+    transform:skewY(-2deg);
+}
+
+.solarGlow{
+    position:absolute;
+    width:260px;
+    height:260px;
+    right:5%;
+    top:78px;
+    border-radius:50%;
+    background:
+        radial-gradient(
+            circle,
+            rgba(255,226,94,.34) 0%,
+            rgba(255,226,94,.10) 35%,
+            transparent 70%
+        );
+    filter:blur(1px);
+    animation:solarPulse 5s ease-in-out infinite;
+}
+
+.solarHalo{
+    position:absolute;
+    right:calc(5% + 33px);
+    top:111px;
+    width:194px;
+    height:194px;
+    border:1px solid rgba(227,174,42,.19);
+    border-radius:50%;
+    animation:haloSpin 24s linear infinite;
+}
+
+.halo2{
+    width:240px;
+    height:240px;
+    right:calc(5% + 10px);
+    top:88px;
+    border-style:dashed;
+    opacity:.62;
+    animation-direction:reverse;
+    animation-duration:32s;
+}
+
+.circuit{
+    position:absolute;
+    height:2px;
+    border-radius:999px;
+    background:
+        linear-gradient(
+            90deg,
+            transparent,
+            rgba(21,153,90,.22),
+            rgba(45,163,215,.16),
+            transparent
+        );
+    transform-origin:left center;
+    animation:circuitFlow 6s ease-in-out infinite;
+}
+
+.circuit::before,
+.circuit::after{
+    content:"";
+    position:absolute;
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:rgba(42,167,113,.45);
+    box-shadow:0 0 14px rgba(42,167,113,.25);
+}
+
+.circuit::before{
+    left:18%;
+    top:50%;
+    transform:translate(-50%,-50%)
+}
+
+.circuit::after{
+    left:72%;
+    top:50%;
+    transform:translate(-50%,-50%)
+}
+
+.circuitA{
+    width:36%;
+    left:-3%;
+    top:28%;
+    transform:rotate(8deg);
+    animation-delay:-1s
+}
+
+.circuitB{
+    width:31%;
+    right:-4%;
+    top:62%;
+    transform:rotate(-12deg);
+    animation-delay:-3s
+}
+
+.circuitC{
+    width:27%;
+    left:8%;
+    bottom:18%;
+    transform:rotate(-5deg);
+    animation-delay:-4.5s
+}
+
+.energyOrb{
+    position:absolute;
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    background:#64c98e;
+    box-shadow:
+        0 0 0 5px rgba(100,201,142,.08),
+        0 0 24px rgba(100,201,142,.24);
+    animation:orbFloat 8s ease-in-out infinite;
+}
+
+.orbA{
+    left:12%;
+    top:20%;
+    animation-delay:-2s
+}
+
+.orbB{
+    left:84%;
+    top:42%;
+    animation-delay:-5s
+}
+
+.orbC{
+    left:37%;
+    bottom:14%;
+    animation-delay:-7s
+}
+
+.energySpark{
+    position:absolute;
+    width:3px;
+    height:18px;
+    border-radius:999px;
+    background:
+        linear-gradient(
+            180deg,
+            rgba(255,214,74,0),
+            rgba(255,214,74,.75),
+            rgba(255,214,74,0)
+        );
+    animation:sparkDrift 5s ease-in-out infinite;
+}
+
+.spark1{
+    left:24%;
+    top:19%;
+    transform:rotate(35deg);
+    animation-delay:-1s
+}
+
+.spark2{
+    right:17%;
+    top:34%;
+    transform:rotate(-42deg);
+    animation-delay:-2.5s
+}
+
+.spark3{
+    left:70%;
+    bottom:17%;
+    transform:rotate(58deg);
+    animation-delay:-4s
+}
+
+@keyframes gridDrift{
+    from{
+        transform:
+            perspective(700px)
+            rotateX(66deg)
+            scale(1.35)
+            translateY(23%)
+            translateX(0)
+    }
+    to{
+        transform:
+            perspective(700px)
+            rotateX(66deg)
+            scale(1.35)
+            translateY(23%)
+            translateX(-52px)
+    }
+}
+
+@keyframes solarPulse{
+    0%,100%{
+        transform:scale(.94);
+        opacity:.72
+    }
+    50%{
+        transform:scale(1.08);
+        opacity:1
+    }
+}
+
+@keyframes haloSpin{
+    to{
+        transform:rotate(360deg)
+    }
+}
+
+@keyframes circuitFlow{
+    0%,100%{
+        opacity:.35;
+        filter:brightness(.9)
+    }
+    50%{
+        opacity:1;
+        filter:brightness(1.25)
+    }
+}
+
+@keyframes orbFloat{
+    0%,100%{
+        transform:translate3d(0,0,0);
+        opacity:.55
+    }
+    50%{
+        transform:translate3d(18px,-16px,0);
+        opacity:1
+    }
+}
+
+@keyframes sparkDrift{
+    0%,100%{
+        opacity:.2
+    }
+    50%{
+        opacity:.9;
+        transform:translateY(-18px) rotate(35deg)
+    }
+}
+
+@media(prefers-reduced-motion:reduce){
+    .energyGrid,
+    .solarGlow,
+    .solarHalo,
+    .circuit,
+    .energyOrb,
+    .energySpark{
+        animation:none!important
+    }
+}
+
+/* ================================
+   PAGES
+================================ */
+
+.page{
+    position:relative;
+    z-index:1;
+    display:none;
+    max-width:1200px;
+    margin:auto;
+    padding:30px 28px 50px;
+}
+
+.page.active{
+    display:block;
+}
+
+/* ================================
+   HERO
+================================ */
+
+.hero{
+    min-height:470px;
+    border-radius:24px;
+    overflow:hidden;
+    border:1px solid #dcebe2;
+    background:
+        linear-gradient(120deg,#eefbf2ee,#edf8ffee),
+        radial-gradient(circle at 90% 20%,#fff4a0,transparent 30%);
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    box-shadow:0 20px 60px #0a8c4b0b;
+}
+
+.heroText{
+    padding:55px 45px;
+}
+
+.eyebrow{
+    font-size:10px;
+    letter-spacing:1.2px;
+    color:#12824d;
+    font-weight:900;
+}
+
+.hero h1{
+    font-size:42px;
+    line-height:1.1;
+    margin:12px 0;
+}
+
+.hero h1 span{
+    color:#15995a;
+}
+
+.hero p{
+    color:#65736c;
+    line-height:1.7;
+    max-width:580px;
+}
+
+.btn{
+    border:0;
+    border-radius:10px;
+    padding:12px 18px;
+    font-weight:800;
+    cursor:pointer;
+}
+
+.primary{
+    background:#15995a;
+    color:white;
+    box-shadow:0 5px 16px #15995a24;
+}
+
+.secondary{
+    background:#fff;
+    color:#087746;
+    border:1px solid #cfe1d7;
+}
+
+.big{
+    padding:15px 22px;
+    margin-top:10px;
+}
+
+.trust{
+    display:flex;
+    gap:18px;
+    margin-top:20px;
+    font-size:11px;
+    color:#65736c;
+}
+
+.heroArt{
+    position:relative;
+    background:
+        radial-gradient(circle at 75% 20%,#fff6a5 0,transparent 20%),
+        linear-gradient(#dff7ff,#eff8e9);
+    overflow:hidden;
+}
+
+.sun{
+    position:absolute;
+    right:45px;
+    top:30px;
+    font-size:65px;
+    filter:drop-shadow(0 8px 15px #f5c92c55);
+}
+
+.ground{
+    position:absolute;
+    width:750px;
+    height:270px;
+    background:linear-gradient(#91cf91,#74bc78);
+    border-radius:50% 50% 0 0;
+    bottom:-165px;
+    left:-80px;
+}
+
+.shop{
+    position:absolute;
+    left:95px;
+    bottom:65px;
+    font-size:120px;
+}
+
+.farmer{
+    position:absolute;
+    left:260px;
+    bottom:45px;
+    font-size:100px;
+}
+
+.panelSolar{
+    position:absolute;
+    left:130px;
+    top:205px;
+    background:#286f9d;
+    color:#c7ecff;
+    padding:7px;
+    border-radius:4px;
+    transform:rotate(-8deg);
+    box-shadow:0 10px 20px #16476b44;
+}
+
+.bubble{
+    position:absolute;
+    left:230px;
+    top:90px;
+    background:#fff;
+    padding:12px;
+    border-radius:12px;
+    box-shadow:0 7px 25px #0001;
+    font-size:11px;
+}
+
+/* SAVEN HOME PAGE IMAGE */
+.heroArt.saven-hero-image{
+    position:relative;
+    width:100%;
+    min-height:420px;
+    height:100%;
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#eaf8ef;
+}
+
+.saven-image{
+    display:block;
+    width:100%;
+    height:100%;
+    min-height:420px;
+    object-fit:contain;
+    object-position:center;
+}
+
+/* ================================
+   QUICK CARDS
+================================ */
+
+.quick{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:13px;
+    margin-top:15px;
+}
+
+.quick button{
+    border:1px solid #dfeae4;
+    background:#ffffffdd;
+    border-radius:14px;
+    padding:18px;
+    text-align:left;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.quick button:hover{
+    transform:translateY(-3px);
+    box-shadow:0 12px 30px #08774612;
+}
+
+.quick span{
+    font-size:24px;
+    display:block;
+    margin-bottom:9px;
+}
+
+.quick b,
+.quick small{
+    display:block;
+}
+
+.quick small{
+    color:#7a8881;
+    margin-top:4px;
+}
+
+/* ================================
+   HEADINGS
+================================ */
+
+.heading{
+    display:flex;
+    justify-content:space-between;
+    gap:15px;
+    margin-bottom:20px;
+}
+
+.heading h2{
+    margin:5px 0;
+    font-size:28px;
+}
+
+.heading p{
+    margin:0;
+    color:#76837d;
+    font-size:13px;
+}
+
+/* ================================
+   QUESTIONS
+================================ */
+
+.question{
+    background:#ffffffee;
+    border:1px solid #dfeae4;
+    border-radius:16px;
+    padding:20px;
+    margin-bottom:14px;
+    box-shadow:0 5px 20px #0a8c4b08;
+}
+
+.qtitle{
+    display:flex;
+    gap:11px;
+    align-items:flex-start;
+}
+
+.qnum{
+    width:30px;
+    height:30px;
+    border-radius:9px;
+    background:#e5f8ed;
+    color:#087746;
+    display:grid;
+    place-items:center;
+    font-weight:900;
+    flex:none;
+}
+
+.qtext{
+    flex:1;
+}
+
+.qtext h3{
+    font-size:15px;
+    margin:2px 0 5px;
+}
+
+.qtext p{
+    font-size:11px;
+    color:#7a8781;
+    margin:0;
+}
+
+.speak{
+    width:39px;
+    height:39px;
+    border:0;
+    border-radius:9px;
+    background:#eaf8ef;
+    color:#087746;
+    font-size:17px;
+    cursor:pointer;
+}
+
+.speak:hover{
+    background:#d6f2e1;
+}
+
+.questionVoice{
+    display:flex;
+    gap:7px;
+    flex:none;
+}
+
+.voiceAnswer{
+    width:39px;
+    height:39px;
+    border:0;
+    border-radius:9px;
+    background:#fff5d9;
+    color:#8a6500;
+    font-size:16px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.voiceAnswer:hover{
+    background:#ffedb2;
+    transform:translateY(-1px);
+}
+
+.voiceAnswer.listening{
+    animation:micPulse 1s ease-in-out infinite;
+    background:#dff6e8;
+    color:#087746;
+}
+
+.voiceStatus{
+    min-height:16px;
+    margin-top:9px;
+    font-size:10px;
+    color:#6c7a73;
+}
+
+.dynamicInputWrap{
+    display:flex;
+    gap:6px;
+    margin-top:7px;
+}
+
+.dynamicInputWrap input,
+.dynamicInputWrap select{
+    flex:1;
+    min-width:0;
+}
+
+.dynamicMic{
+    flex:none;
+    width:38px;
+    border:1px solid #d8e6de;
+    border-radius:8px;
+    background:#eaf8ef;
+    color:#087746;
+    cursor:pointer;
+}
+
+.equipmentMeta{
+    display:block;
+    margin-top:3px;
+    color:#88958f;
+    font-size:9px;
+    font-weight:500;
+}
+
+.pageBackRow{
+    display:flex;
+    justify-content:flex-start;
+    margin-bottom:11px;
+}
+
+.pageBack{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    border:1px solid #d6e6dd;
+    background:rgba(255,255,255,.82);
+    color:#087746;
+    border-radius:10px;
+    padding:9px 12px;
+    font-size:11px;
+    font-weight:900;
+    cursor:pointer;
+    box-shadow:0 5px 18px rgba(8,119,70,.06);
+    transition:.2s;
+}
+
+.pageBack:hover{
+    transform:translateX(-2px);
+    background:#effaf3;
+}
+
+.speechControl{
+    position:fixed;
+    right:20px;
+    bottom:20px;
+    z-index:90;
+    display:none;
+    align-items:center;
+    gap:9px;
+    padding:9px;
+    border:1px solid #d9e8df;
+    border-radius:13px;
+    background:rgba(255,255,255,.92);
+    backdrop-filter:blur(12px);
+    box-shadow:0 14px 40px rgba(0,0,0,.10);
+}
+
+.speechControl.show{
+    display:flex;
+}
+
+.speechNow{
+    font-size:10px;
+    color:#5f7168;
+    white-space:nowrap;
+}
+
+.stopSpeech{
+    border:0;
+    border-radius:9px;
+    background:#17362b;
+    color:white;
+    padding:9px 12px;
+    font-weight:900;
+    cursor:pointer;
+}
+
+.stopSpeech:hover{
+    background:#0c4f36;
+}
+
+@keyframes micPulse{
+    0%,100%{
+        box-shadow:0 0 0 0 rgba(21,153,90,0)
+    }
+    50%{
+        box-shadow:0 0 0 7px rgba(21,153,90,.12)
+    }
+}
+
+/* ================================
+   CHOICES
+================================ */
+
+.choices{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:9px;
+    margin-top:15px;
+}
+
+.choices button{
+    border:1px solid #dfe9e4;
+    background:#fbfdfc;
+    border-radius:11px;
+    padding:13px;
+    text-align:left;
+    cursor:pointer;
+    font-size:12px;
+}
+
+.choices button.sel{
+    border:2px solid #15995a;
+    background:#effaf3;
+}
+
+/* ================================
+   INPUT
+================================ */
+
+.inputrow{
+    display:flex;
+    max-width:450px;
+    margin-top:15px;
+    border:1px solid #d7e5dd;
+    border-radius:10px;
+    overflow:hidden;
+    background:white;
+}
+
+.inputrow span{
+    padding:12px 0 12px 13px;
+    font-weight:900;
+}
+
+.inputrow input{
+    border:0;
+    outline:0;
+    padding:12px;
+    flex:1;
+}
+
+.mic{
+    border:0;
+    background:#eaf8ef;
+    color:#087746;
+    padding:0 12px;
+    cursor:pointer;
+}
+
+/* ================================
+   EQUIPMENT QUANTITY
+================================ */
+
+.checks{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:9px;
+    margin-top:15px;
+}
+
+.checkCard{
+    border:1px solid #dfe9e4;
+    border-radius:10px;
+    padding:12px;
+    font-size:12px;
+    cursor:pointer;
+    background:white;
+}
+
+.checkCard:has(input:checked){
+    background:#effaf3;
+    border-color:#55bb80;
+}
+
+.checkCard input{
+    accent-color:#15995a;
+}
+
+.quantityArea{
+    margin-top:14px;
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:10px;
+}
+
+.quantityItem{
+    background:#f7faf8;
+    padding:12px;
+    border-radius:10px;
+    border:1px solid #e2ebe6;
+}
+
+.quantityItem label{
+    display:block;
+    font-size:11px;
+    font-weight:800;
+    color:#53645c;
+}
+
+.quantityItem input{
+    width:100%;
+    margin-top:7px;
+    padding:9px;
+    border:1px solid #d8e6de;
+    border-radius:8px;
+}
+
+/* ================================
+   HOURS
+================================ */
+
+.hours{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+    margin-top:15px;
+}
+
+.hours label{
+    font-size:11px;
+    color:#64736d;
+    font-weight:700;
+}
+
+.hours input,
+.hours select{
+    display:block;
+    width:100%;
+    margin-top:6px;
+    border:1px solid #d8e6de;
+    border-radius:9px;
+    padding:11px;
+}
+
+/* ================================
+   SOLAR
+================================ */
+
+.solarChoices{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-top:15px;
+}
+
+.solarChoices button{
+    border:1px solid #dce9e1;
+    background:#fff;
+    border-radius:12px;
+    padding:16px;
+    text-align:left;
+    cursor:pointer;
+}
+
+.solarChoices button.sel{
+    border:2px solid #15995a;
+    background:#effaf3;
+}
+
+.solarChoices b,
+.solarChoices small{
+    display:block;
+}
+
+.solarChoices small{
+    color:#77857e;
+    margin-top:5px;
+}
+
+.conditional{
+    display:none;
+}
+
+.conditional.show{
+    display:block;
+}
+
+/* ================================
+   ANALYZE
+================================ */
+
+.analyze{
+    display:block;
+    margin:20px auto 0;
+    font-size:14px;
+    padding:15px 23px;
+}
+
+/* ================================
+   RESULTS
+================================ */
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:12px;
+}
+
+.stat{
+    background:#ffffffee;
+    border:1px solid #dfeae4;
+    border-radius:14px;
+    padding:17px;
+}
+
+.stat span{
+    font-size:21px;
+}
+
+.stat small{
+    display:block;
+    color:#7c8983;
+    margin:7px 0;
+}
+
+.stat strong{
+    font-size:21px;
+}
+
+.stat em{
+    font-style:normal;
+    font-size:10px;
+    color:#7b8982;
+}
+
+.resultbox{
+    margin-top:15px;
+    background:#ffffffee;
+    border:1px solid #dfeae4;
+    border-radius:14px;
+    padding:20px;
+}
+
+.bar{
+    display:grid;
+    grid-template-columns:120px 1fr 55px;
+    gap:10px;
+    align-items:center;
+    margin:14px 0;
+    font-size:11px;
+}
+
+.track{
+    height:9px;
+    background:#eaf0ed;
+    border-radius:20px;
+}
+
+.track i{
+    height:100%;
+    display:block;
+    background:#15995a;
+    border-radius:20px;
+}
+
+.message{
+    background:#effaf3;
+    padding:16px;
+    border-radius:11px;
+    margin-top:16px;
+    font-size:12px;
+    line-height:1.7;
+}
+
+/* ================================
+   SOLAR PAGE
+================================ */
+
+.solarbox{
+    background:#ffffffee;
+    border:1px solid #dfeae4;
+    border-radius:15px;
+    padding:20px;
+}
+
+.solarScore{
+    background:#effaf3;
+    border-radius:11px;
+    padding:15px;
+    display:flex;
+    gap:12px;
+    align-items:center;
+}
+
+.solarScore strong,
+.solarScore small{
+    display:block;
+}
+
+.solarScore strong{
+    color:#0a9752;
+    font-size:23px;
+}
+
+.solarNums{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+    margin-top:12px;
+}
+
+.solarNums div{
+    background:#f7faf8;
+    padding:14px;
+    border-radius:10px;
+}
+
+.solarNums small,
+.solarNums b{
+    display:block;
+}
+
+.solarNums small{
+    color:#7b8882;
+}
+
+.solarNums b{
+    margin-top:5px;
+}
+
+/* ================================
+   VENDORS
+================================ */
+
+.vendorTitle{
+    margin:25px 0 12px;
+}
+
+.vendorTitle h3{
+    margin:5px 0;
+}
+
+.vendorTitle p{
+    font-size:11px;
+    color:#78857f;
+}
+
+.vendors{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+}
+
+.vendor{
+    background:#ffffffee;
+    border:1px solid #dfeae4;
+    border-radius:14px;
+    padding:16px;
+}
+
+.demo{
+    font-size:8px;
+    background:#fff0cc;
+    color:#8d6500;
+    padding:4px 6px;
+    border-radius:5px;
+}
+
+.vendor h4{
+    margin:10px 0 5px;
+}
+
+.vendor p{
+    font-size:11px;
+    color:#6d7b74;
+    line-height:1.6;
+}
+
+.call{
+    display:block;
+    text-align:center;
+    background:#15995a;
+    color:#fff;
+    text-decoration:none;
+    border-radius:8px;
+    padding:9px;
+    font-size:11px;
+    font-weight:800;
+}
+
+/* ================================
+   REPORT
+================================ */
+
+.report{
+    background:#ffffffee;
+    border:1px solid #dfeae4;
+    border-radius:16px;
+    padding:22px;
+}
+
+.reportHead{
+    background:linear-gradient(140deg,#e8f8ee,#e1f1ec);
+    border-radius:13px;
+    text-align:center;
+    padding:24px;
+}
+
+.reportHead div{
+    font-size:50px;
+}
+
+.reportHead h2{
+    margin:4px;
+    color:#087746;
+}
+
+.reportStats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+    margin-top:15px;
+}
+
+.reportStats div{
+    background:#f7faf8;
+    padding:13px;
+    border-radius:9px;
+}
+
+.reportStats small,
+.reportStats b{
+    display:block;
+}
+
+.reportStats small{
+    color:#77847e;
+}
+
+.reportStats b{
+    margin-top:5px;
+}
+
+.report ul{
+    font-size:12px;
+    color:#617069;
+    line-height:1.8;
+}
+
+.reportActions{
+    display:flex;
+    gap:10px;
+    margin-top:18px;
+}
+
+.center{
+    text-align:center;
+    margin-top:16px;
+}
+
+/* ================================
+   MOBILE
+================================ */
+
+@media(max-width:850px){
+
+    .hero{
+        grid-template-columns:1fr;
+    }
+
+    .heroArt{
+        min-height:270px;
+    }
+
+    .quick,
+    .stats,
+    .vendors{
+        grid-template-columns:1fr 1fr;
+    }
+
+    .checks{
+        grid-template-columns:1fr 1fr;
+    }
+
+    .choices{
+        grid-template-columns:1fr 1fr;
+    }
+
+    .hours{
+        grid-template-columns:1fr;
+    }
+
+    .quantityArea{
+        grid-template-columns:1fr;
+    }
+
+    .solarNums{
+        grid-template-columns:1fr 1fr;
+    }
+}
+
+@media(max-width:600px){
+
+    .page{
+        padding:20px 14px;
+    }
+
+    .brand small{
+        display:none;
+    }
+
+    .heroText{
+        padding:35px 24px;
+    }
+
+    .hero h1{
+        font-size:32px;
+    }
+
+    .quick,
+    .stats,
+    .vendors,
+    .choices,
+    .checks,
+    .solarChoices,
+    .solarNums,
+    .reportStats{
+        grid-template-columns:1fr;
+    }
+
+    .trust{
+        flex-direction:column;
+        gap:7px;
+    }
+
+    .heading{
+        display:block;
+    }
+
+    .heading h2{
+        font-size:23px;
+    }
+
+    .heroArt{
+        min-height:240px;
+    }
+
+    .shop{
+        left:50px;
+        font-size:90px;
+    }
+
+    .farmer{
+        left:175px;
+        font-size:80px;
+    }
+
+    .bubble{
+        left:120px;
+    }
+
+    .drawer{
+        width:85%;
+    }
+
+    .splashName{
+        font-size:38px;
+    }
+}
+
+/* SAVEN visual refresh */
+:root{
+    color-scheme:light;
+    --saven-ink:#142b24;
+    --saven-green:#174b37;
+    --saven-leaf:#d4f27b;
+    --saven-paper:#f5f5ef;
+    --saven-muted:#718078;
+    --saven-line:rgba(20,43,36,.12);
+    --saven-shadow:0 24px 70px rgba(21,48,37,.09);
+}
+
+html{
+    scroll-padding-top:88px;
+}
+
+body{
+    color:var(--saven-ink);
+    background:var(--saven-paper);
+    font-family:"Aptos", "Segoe UI", Arial, sans-serif;
+    letter-spacing:-.01em;
+}
+
+button,
+input,
+select{
+    font:inherit;
+}
+
+button,
+a,
+select{
+    -webkit-tap-highlight-color:transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible{
+    outline:3px solid #a9d95a;
+    outline-offset:3px;
+}
+
+.energyDecoration{
+    position:fixed;
+    z-index:0;
+    background:
+        radial-gradient(ellipse at 80% 10%,rgba(213,237,166,.22),transparent 34%),
+        var(--saven-paper);
+}
+
+.energyGrid,
+.energyHorizon,
+.circuit,
+.energyOrb,
+.energySpark{
+    opacity:.18;
+}
+
+.solarGlow{
+    opacity:.35;
+}
+
+.top{
+    height:76px;
+    padding:0 clamp(18px,5vw,72px);
+    background:rgba(248,249,244,.86);
+    border-bottom:1px solid rgba(20,43,36,.09);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+}
+
+.hamb{
+    width:44px;
+    height:44px;
+    margin-right:15px;
+    color:var(--saven-ink);
+    background:#e9eee4;
+    border-radius:50%;
+    transition:transform .25s ease,background .25s ease;
+}
+
+.hamb:hover{
+    transform:rotate(-8deg);
+    background:#dce9d4;
+}
+
+.saven-nav-logo{
+    width:126px;
+    height:48px;
+    display:none;
+}
+
+header .brand{
+    display:flex;
+    align-items:center;
+    gap:11px;
+}
+
+header .brand::before,
+.drawerhead .brand::before{
+    display:block;
+    color:var(--saven-green);
+    content:"SAVEN";
+    font-size:20px;
+    font-weight:1000;
+    letter-spacing:.12em;
+}
+
+header .brand::after{
+    content:"SMART ENERGY FOR EVERYONE";
+    display:block;
+    margin-top:0;
+    color:#78857c;
+    font-size:8px;
+    font-weight:800;
+    letter-spacing:.16em;
+    line-height:1.5;
+}
+
+.topright{
+    gap:14px;
+}
+
+.langSelect{
+    padding:10px 13px;
+    color:var(--saven-ink);
+    background:#fff;
+    border:1px solid var(--saven-line);
+    border-radius:999px;
+    font-size:12px;
+}
+
+.profileIcon{
+    width:40px;
+    height:40px;
+    color:var(--saven-ink);
+    background:var(--saven-leaf);
+    font-size:17px;
+}
+
+.page{
+    max-width:1320px;
+    padding:42px clamp(18px,5vw,72px) 70px;
+}
+
+.page.active{
+    animation:pageEnter .58s cubic-bezier(.2,.75,.25,1) both;
+}
+
+@keyframes pageEnter{
+    from{opacity:0;transform:translate3d(0,14px,0)}
+    to{opacity:1;transform:translate3d(0,0,0)}
+}
+
+.hero{
+    position:relative;
+    min-height:clamp(480px,48vw,620px);
+    grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);
+    overflow:hidden;
+    color:#f7f8ee;
+    background:
+        radial-gradient(ellipse at 0% 100%,rgba(120,170,90,.22),transparent 45%),
+        linear-gradient(128deg,#102c23 0%,#1a4834 100%);
+    border:1px solid rgba(255,255,255,.24);
+    border-radius:28px;
+    box-shadow:0 32px 90px rgba(17,54,37,.17);
+}
+
+.hero::before{
+    position:absolute;
+    top:-120px;
+    left:-80px;
+    width:340px;
+    height:340px;
+    border:1px solid rgba(212,242,123,.17);
+    border-radius:50%;
+    content:"";
+    pointer-events:none;
+}
+
+.heroText{
+    z-index:1;
+    align-self:center;
+    padding:clamp(34px,5.2vw,76px);
+}
+
+.eyebrow{
+    color:#658d57;
+    font-size:10px;
+    letter-spacing:.2em;
+}
+
+.hero .eyebrow{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    color:var(--saven-leaf);
+}
+
+.hero .eyebrow::before{
+    width:24px;
+    height:1px;
+    background:currentColor;
+    content:"";
+}
+
+.hero h1{
+    max-width:580px;
+    margin:22px 0 18px;
+    font-family:Georgia, "Times New Roman", serif;
+    font-size:clamp(42px,5.1vw,72px);
+    font-weight:500;
+    letter-spacing:-.055em;
+    line-height:.99;
+}
+
+.hero h1 span{
+    color:var(--saven-leaf);
+}
+
+.hero p{
+    max-width:455px;
+    color:rgba(247,248,238,.75);
+    font-size:15px;
+    line-height:1.8;
+}
+
+.btn{
+    min-height:46px;
+    border-radius:999px;
+    padding:12px 20px;
+    transition:transform .22s ease,box-shadow .22s ease,background .22s ease;
+}
+
+.btn:hover{
+    transform:translateY(-2px);
+}
+
+.primary{
+    color:var(--saven-ink);
+    background:var(--saven-leaf);
+    box-shadow:0 10px 26px rgba(212,242,123,.18);
+}
+
+.primary:hover{
+    background:#e1f99a;
+    box-shadow:0 14px 32px rgba(212,242,123,.26);
+}
+
+.secondary{
+    color:var(--saven-green);
+    background:#fff;
+    border-color:var(--saven-line);
+}
+
+.big{
+    margin-top:18px;
+    padding:15px 23px;
+}
+
+.trust{
+    flex-wrap:wrap;
+    gap:10px 18px;
+    margin-top:24px;
+    color:rgba(247,248,238,.72);
+    font-size:11px;
+}
+
+.trust > span{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+}
+
+.trust > span:first-letter{
+    color:var(--saven-leaf);
+}
+
+.heroArt.saven-hero-image{
+    min-height:100%;
+    background:#163e2e;
+    perspective:1100px;
+    transform-style:preserve-3d;
+}
+
+.heroArt.saven-hero-image::before{
+    position:absolute;
+    z-index:1;
+    top:22px;
+    right:22px;
+    padding:10px 14px;
+    color:#173327;
+    background:rgba(236,248,211,.94);
+    border:1px solid rgba(255,255,255,.7);
+    border-radius:999px;
+    content:"☀  POWERING A BRIGHTER TOMORROW";
+    font-size:9px;
+    font-weight:900;
+    letter-spacing:.1em;
+    box-shadow:0 8px 25px rgba(0,0,0,.12);
+}
+
+.heroArt.saven-hero-image::after{
+    position:absolute;
+    inset:0;
+    background:linear-gradient(90deg,rgba(16,44,35,.08),transparent 40%),linear-gradient(0deg,rgba(13,39,30,.24),transparent 40%);
+    content:"";
+    pointer-events:none;
+}
+
+.saven-image{
+    min-height:100%;
+    object-fit:cover;
+    object-position:center 44%;
+    transform:translate3d(var(--image-x,0),var(--image-y,0),0) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) scale(1.04);
+    transition:transform .7s cubic-bezier(.2,.75,.25,1),filter .7s ease;
+    will-change:transform;
+}
+
+.quick{
+    gap:14px;
+    margin-top:20px;
+}
+
+.quick button{
+    position:relative;
+    min-height:148px;
+    padding:20px;
+    background:rgba(255,255,255,.78);
+    border:1px solid var(--saven-line);
+    border-radius:18px;
+    transition:transform .3s cubic-bezier(.2,.75,.25,1),box-shadow .3s ease,border-color .3s ease;
+}
+
+.quick button:hover{
+    transform:translateY(-6px);
+    border-color:rgba(23,75,55,.28);
+    box-shadow:0 20px 44px rgba(21,48,37,.1);
+}
+
+.quick button > span{
+    display:grid;
+    width:42px;
+    height:42px;
+    place-items:center;
+    margin-bottom:16px;
+    color:var(--saven-green);
+    background:#edf3e6;
+    border-radius:13px;
+    font-size:21px;
+}
+
+.quick button b{
+    color:var(--saven-ink);
+    font-size:14px;
+}
+
+.quick button small{
+    color:var(--saven-muted);
+    font-size:11px;
+}
+
+.heading{
+    align-items:flex-end;
+    margin-bottom:24px;
+}
+
+.heading h2{
+    margin:8px 0 7px;
+    font-family:Georgia, "Times New Roman", serif;
+    font-size:clamp(30px,4vw,46px);
+    font-weight:500;
+    letter-spacing:-.04em;
+}
+
+.heading p{
+    color:var(--saven-muted);
+    font-size:14px;
+}
+
+.question,
+.stat,
+.resultbox,
+.solarbox,
+.vendor,
+.report{
+    background:rgba(255,255,255,.82);
+    border:1px solid var(--saven-line);
+    border-radius:20px;
+    box-shadow:0 12px 35px rgba(21,48,37,.045);
+}
+
+.question{
+    padding:24px;
+    transition:border-color .25s ease,box-shadow .25s ease,transform .25s ease;
+}
+
+.question:focus-within{
+    border-color:rgba(23,75,55,.3);
+    box-shadow:0 16px 40px rgba(21,48,37,.08);
+}
+
+.qnum{
+    width:34px;
+    height:34px;
+    color:var(--saven-ink);
+    background:var(--saven-leaf);
+    border-radius:50%;
+}
+
+.qtext h3{
+    color:var(--saven-ink);
+    font-size:16px;
+}
+
+.qtext p,
+.choices button,
+.checkCard,
+.hours label{
+    font-size:13px;
+}
+
+.speak,
+.voiceAnswer,
+.mic,
+.dynamicMic{
+    border-radius:12px;
+    transition:transform .2s ease,background .2s ease;
+}
+
+.speak:hover,
+.voiceAnswer:hover,
+.mic:hover,
+.dynamicMic:hover{
+    transform:translateY(-2px);
+}
+
+.choices,
+.checks{
+    gap:10px;
+}
+
+.choices button,
+.checkCard,
+.solarChoices button{
+    color:var(--saven-ink);
+    background:#fbfcf8;
+    border:1px solid var(--saven-line);
+    border-radius:14px;
+    transition:transform .2s ease,border-color .2s ease,background .2s ease;
+}
+
+.choices button:hover,
+.checkCard:hover,
+.solarChoices button:hover{
+    transform:translateY(-2px);
+    border-color:rgba(23,75,55,.38);
+}
+
+.choices button.sel,
+.solarChoices button.sel,
+.checkCard:has(input:checked){
+    color:var(--saven-green);
+    background:#f0f7e6;
+    border-color:#82ad5a;
+}
+
+.inputrow,
+.quantityItem,
+.solarNums div,
+.reportStats div{
+    border-color:var(--saven-line);
+    border-radius:13px;
+}
+
+.inputrow:focus-within,
+.quantityItem:focus-within{
+    border-color:#82ad5a;
+    box-shadow:0 0 0 3px rgba(130,173,90,.12);
+}
+
+.quantityItem,
+.solarNums div,
+.reportStats div{
+    background:#f7f8f2;
+}
+
+.stat{
+    padding:22px;
+}
+
+.stat strong{
+    color:var(--saven-green);
+    font-size:clamp(18px,2.4vw,27px);
+}
+
+.resultbox{
+    padding:25px;
+}
+
+.resultbox h3,
+.report h3,
+.vendorTitle h3{
+    color:var(--saven-ink);
+    font-family:Georgia, "Times New Roman", serif;
+    font-size:23px;
+    font-weight:500;
+}
+
+.track{
+    height:10px;
+    background:#e9eee5;
+}
+
+.track i{
+    background:linear-gradient(90deg,#467b4c,#b7d969);
+    transform-origin:left;
+    animation:barGrow .8s cubic-bezier(.2,.75,.25,1) both;
+}
+
+@keyframes barGrow{
+    from{transform:scaleX(.04)}
+    to{transform:scaleX(1)}
+}
+
+.message,
+.solarScore,
+.reportHead{
+    color:var(--saven-green);
+    background:#f0f6e8;
+    border:1px solid rgba(23,75,55,.08);
+    border-radius:15px;
+}
+
+.solarScore strong{
+    color:var(--saven-green);
+}
+
+.vendorTitle{
+    margin-top:38px;
+}
+
+.vendor{
+    padding:20px;
+    transition:transform .25s ease,box-shadow .25s ease;
+}
+
+.vendor:hover{
+    transform:translateY(-4px);
+    box-shadow:var(--saven-shadow);
+}
+
+.call{
+    color:var(--saven-ink);
+    background:var(--saven-leaf);
+    border-radius:999px;
+}
+
+.report{
+    padding:clamp(18px,4vw,40px);
+}
+
+.reportHead{
+    padding:clamp(24px,4vw,46px);
+}
+
+.reportStats{
+    gap:12px;
+}
+
+.report ul{
+    color:#52645a;
+    font-size:14px;
+}
+
+.reportActions{
+    flex-wrap:wrap;
+}
+
+.pageBack{
+    color:var(--saven-green);
+    background:#fff;
+    border-color:var(--saven-line);
+    border-radius:999px;
+}
+
+.pageBack:hover{
+    background:#f0f6e8;
+}
+
+.drawer{
+    width:min(360px,88vw);
+    padding:26px;
+    background:#f8f9f3;
+    box-shadow:25px 0 80px rgba(10,33,25,.19);
+}
+
+.drawer nav button{
+    min-height:48px;
+    color:#485b50;
+    border-radius:13px;
+    transition:background .2s ease,color .2s ease,transform .2s ease;
+}
+
+.drawer nav button:hover,
+.drawer nav button[aria-current="page"]{
+    color:var(--saven-green);
+    background:#eaf1e2;
+    transform:translateX(3px);
+}
+
+.drawerprofile,
+.drawertip{
+    background:#edf3e6;
+    border-radius:16px;
+}
+
+.drawertip{
+    right:22px;
+    left:22px;
+}
+
+.shade{
+    background:rgba(11,30,23,.48);
+    backdrop-filter:blur(3px);
+}
+
+.speechControl{
+    right:clamp(12px,3vw,32px);
+    bottom:clamp(12px,3vw,28px);
+    border-radius:999px;
+}
+
+.stopSpeech{
+    color:var(--saven-ink);
+    background:var(--saven-leaf);
+    border-radius:999px;
+}
+
+#languageScreen{
+    background:rgba(15,39,29,.76)!important;
+    align-items:start;
+    overflow-y:auto;
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+}
+
+#languageScreen > div{
+    max-height:calc(100dvh - 40px);
+    overflow-y:auto;
+    margin:auto 0;
+    padding:clamp(26px,5vw,42px)!important;
+    background:#f8f9f3!important;
+    border:1px solid rgba(255,255,255,.7)!important;
+    border-radius:26px!important;
+    box-shadow:0 30px 90px rgba(0,0,0,.28)!important;
+}
+
+#languageScreen h2{
+    margin:10px 0;
+    color:var(--saven-ink);
+    font-family:Georgia, "Times New Roman", serif;
+    font-size:30px;
+    font-weight:500;
+}
+
+.langPick{
+    min-height:50px;
+    color:var(--saven-ink);
+    border-color:var(--saven-line);
+    border-radius:13px;
+    transition:background .2s ease,border-color .2s ease,transform .2s ease;
+}
+
+.langPick:hover{
+    transform:translateX(3px);
+    background:#f2f6ea;
+}
+
+.langPick.selected{
+    background:#eff6e5;
+    border-color:#82ad5a;
+}
+
+#splash{
+    background:#142f25;
+    transition:opacity .55s ease,visibility .55s ease;
+}
+
+#splash .saven-splash-logo{
+    width:min(360px,76vw);
+    max-height:160px;
+    filter:drop-shadow(0 15px 34px rgba(0,0,0,.18));
+}
+
+#splash .splashGlow{
+    background:radial-gradient(circle,#d4f27b33,transparent 68%);
+}
+
+.site-footer{
+    position:relative;
+    z-index:1;
+    display:grid;
+    grid-template-columns:1fr auto;
+    align-items:center;
+    gap:18px;
+    max-width:1176px;
+    margin:0 auto;
+    padding:24px clamp(18px,5vw,72px) 30px;
+    border-top:1px solid var(--saven-line);
+    color:var(--saven-muted);
+    font-size:11px;
+}
+
+.site-footer strong{
+    display:block;
+    margin-bottom:4px;
+    color:var(--saven-green);
+    letter-spacing:.12em;
+}
+
+.footer-links{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+}
+
+.footer-links button,
+.footer-top{
+    padding:8px 11px;
+    color:var(--saven-green);
+    background:transparent;
+    border:1px solid var(--saven-line);
+    border-radius:999px;
+    cursor:pointer;
+    font-size:10px;
+    font-weight:800;
+    transition:background .2s ease,transform .2s ease;
+}
+
+.footer-links button:hover,
+.footer-top:hover{
+    transform:translateY(-2px);
+    background:#eaf1e2;
+}
+
+.will-reveal{
+    opacity:0;
+    transform:translate3d(0,20px,0);
+    transition:opacity .65s ease,transform .65s cubic-bezier(.2,.75,.25,1);
+    transition-delay:var(--reveal-delay,0ms);
+}
+
+.will-reveal.is-visible{
+    opacity:1;
+    transform:translate3d(0,0,0);
+}
+
+@media(max-width:850px){
+    .hero{
+        grid-template-columns:1fr .9fr;
+        min-height:480px;
+    }
+    .heroText{
+        padding:38px 28px;
+    }
+    .heroArt.saven-hero-image{
+        min-height:100%;
+    }
+    .quick{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+    .stats{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+    .vendors{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+}
+
+@media(max-width:620px){
+    .top{
+        height:66px;
+        padding:0 15px;
+    }
+    .hamb{
+        width:40px;
+        height:40px;
+        margin-right:9px;
+    }
+    .saven-nav-logo{
+        width:96px;
+        height:42px;
+    }
+    header .brand::before{
+        font-size:18px;
+    }
+    header .brand::after{
+        display:none;
+    }
+    .topright{
+        gap:8px;
+    }
+    .langSelect{
+        max-width:96px;
+        padding:9px 8px;
+        font-size:10px;
+    }
+    .profileIcon{
+        width:34px;
+        height:34px;
+    }
+    .page{
+        padding:22px 15px 48px;
+    }
+    .hero{
+        display:flex;
+        flex-direction:column;
+        border-radius:22px;
+    }
+    .heroText{
+        padding:34px 24px 28px;
+    }
+    .hero h1{
+        font-size:clamp(42px,12vw,58px);
+    }
+    .hero p{
+        font-size:14px;
+    }
+    .heroArt.saven-hero-image{
+        min-height:270px;
+        height:270px;
+    }
+    .saven-image{
+        object-position:center 42%;
+    }
+    .heroArt.saven-hero-image::before{
+        top:13px;
+        right:12px;
+        padding:8px 10px;
+        font-size:7px;
+    }
+    .quick{
+        gap:10px;
+        margin-top:12px;
+    }
+    .quick button{
+        min-height:136px;
+        padding:15px;
+    }
+    .quick button > span{
+        width:38px;
+        height:38px;
+        margin-bottom:11px;
+    }
+    .quick button b{
+        font-size:12px;
+    }
+    .quick button small{
+        font-size:10px;
+    }
+    .heading{
+        display:flex;
+        align-items:flex-start;
+        flex-direction:column;
+    }
+    .heading h2{
+        font-size:34px;
+    }
+    .heading .reportActions{
+        width:100%;
+    }
+    .heading .reportActions .btn{
+        width:100%;
+    }
+    .question{
+        padding:17px;
+        border-radius:17px;
+    }
+    .qtitle{
+        gap:8px;
+    }
+    .questionVoice{
+        gap:4px;
+    }
+    .speak,
+    .voiceAnswer{
+        width:35px;
+        height:35px;
+    }
+    .choices,
+    .checks{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+    .choices button,
+    .checkCard{
+        min-height:48px;
+        padding:11px;
+    }
+    .stats,
+    .vendors{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+    .stat{
+        padding:15px;
+        border-radius:16px;
+    }
+    .stat strong{
+        font-size:18px;
+        overflow-wrap:anywhere;
+    }
+    .solarNums,
+    .reportStats{
+        grid-template-columns:1fr;
+    }
+    .bar{
+        grid-template-columns:minmax(72px,95px) 1fr 38px;
+        gap:7px;
+    }
+    .resultbox{
+        padding:18px;
+    }
+    .reportActions{
+        flex-direction:column;
+    }
+    .reportActions .btn{
+        width:100%;
+    }
+    .site-footer{
+        grid-template-columns:1fr;
+        padding:22px 16px 28px;
+    }
+    .footer-links{
+        gap:6px;
+    }
+    .speechControl{
+        left:12px;
+        right:12px;
+        bottom:12px;
+        justify-content:space-between;
+    }
+}
+
+@media(max-width:370px){
+    .brand .saven-nav-logo{
+        width:78px;
+    }
+    .top{
+        padding:0 10px;
+    }
+    .quick,
+    .stats,
+    .vendors{
+        grid-template-columns:1fr;
+    }
+    .quick button{
+        min-height:unset;
+    }
+}
+
+@media(prefers-reduced-motion:reduce){
+    *,
+    *::before,
+    *::after{
+        scroll-behavior:auto!important;
+        animation-duration:.01ms!important;
+        animation-iteration-count:1!important;
+        transition-duration:.01ms!important;
+    }
+    .saven-image{
+        transform:none!important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ==========================================
+     ENERGY BACKGROUND
+========================================== -->
+
+<div class="energyDecoration" aria-hidden="true">
+    <div class="energyGrid"></div>
+    <div class="energyHorizon"></div>
+    <div class="solarGlow"></div>
+    <div class="solarHalo halo1"></div>
+    <div class="solarHalo halo2"></div>
+    <div class="circuit circuitA"></div>
+    <div class="circuit circuitB"></div>
+    <div class="circuit circuitC"></div>
+    <div class="energyOrb orbA"></div>
+    <div class="energyOrb orbB"></div>
+    <div class="energyOrb orbC"></div>
+    <div class="energySpark spark1"></div>
+    <div class="energySpark spark2"></div>
+    <div class="energySpark spark3"></div>
+</div>
+
+<!-- ==========================================
+     SAVEN SPLASH SCREEN
+========================================== -->
+
+<div id="splash">
+
+    <div class="splashGlow"></div>
+
+    <div class="splashContent">
+
+        <img
+    src="saven_logo.png"
+    alt="SAVEN Logo"
+    class="saven-splash-logo"
+>
+
+        <div class="splashLine"></div>
+
+    </div>
+
+</div>
+
+<!-- ==========================================
+     LANGUAGE SELECTION
+========================================== -->
+
+<div id="languageScreen"
+role="dialog"
+aria-modal="true"
+aria-labelledby="languageTitle"
+style="
+position:fixed;
+inset:0;
+z-index:1000;
+background:linear-gradient(135deg,#eaf9ef,#eef8ff,#fff8d7);
+display:none;
+place-items:center;
+padding:20px;
+">
+
+<div style="
+width:min(430px,100%);
+background:#fff;
+border:1px solid #dcebe2;
+border-radius:22px;
+padding:30px;
+box-shadow:0 25px 70px #0002;
+text-align:center;
+">
+
+<div style="font-size:52px">☀️</div>
+
+<div class="eyebrow">
+<span data-i18n="welcome">WELCOME TO SAVEN</span>
+</div>
+
+<h2 id="languageTitle" data-i18n="chooseLanguage">
+Choose your language
+</h2>
+
+<p style="color:#74827b;font-size:13px"
+data-i18n="languageComfort">
+Select the language you are most comfortable speaking.
+</p>
+
+<div id="languageOptions"
+style="display:grid;gap:9px;text-align:left;margin:20px 0">
+
+<button class="langPick" data-lang="en-IN">
+🇬🇧 <b>English</b>
+</button>
+
+<button class="langPick" data-lang="te-IN">
+🇮🇳 <b>తెలుగు</b>
+</button>
+
+<button class="langPick" data-lang="hi-IN">
+🇮🇳 <b>हिन्दी</b>
+</button>
+
+</div>
+
+<button class="btn primary"
+style="width:100%"
+id="continueLang"
+data-i18n="continue">
+Continue →
+</button>
+
+<small
+style="display:block;margin-top:10px;color:#8a9690"
+data-i18n="changeLater">
+You can change this later.
+</small>
+
+</div>
+</div>
+
+<style>
+.langPick{
+    padding:13px;
+    border:1px solid #dce9e2;
+    background:#fff;
+    border-radius:10px;
+    text-align:left;
+    cursor:pointer;
+}
+
+.langPick.selected{
+    border:2px solid #15995a;
+    background:#effaf3;
+}
+</style>
+
+<!-- ==========================================
+     DRAWER
+========================================== -->
+
+<div class="shade" id="shade" aria-hidden="true"></div>
+
+<aside class="drawer" id="drawer" aria-label="SAVEN navigation" aria-hidden="true" inert>
+
+<div class="drawerhead">
+
+<div class="brand">
+    <img
+        src="saven_logo.png"
+        alt="SAVEN Logo"
+        class="saven-nav-logo"
+    >
+</div>
+<button class="close" id="close" type="button" aria-label="Close navigation menu">
+✕
+</button>
+
+</div>
+
+<div class="drawerprofile">
+
+<b data-i18n="energyDashboard">
+Energy Auditor Dashboard
+</b>
+
+<small
+style="display:block;color:#75837c;margin-top:4px"
+data-i18n="simpleEnergyCentre">
+Your simple energy control centre
+</small>
+
+</div>
+
+<nav aria-label="Main navigation">
+
+<button data-page="home">
+🏠 <span data-i18n="home">Home</span>
+</button>
+
+<button data-page="dashboard">
+📊 <span data-i18n="dashboard">Energy Auditor Dashboard</span>
+</button>
+
+<button data-page="audit">
+🎙️ <span data-i18n="energyAudit">Energy Audit</span>
+</button>
+
+<button data-page="solar">
+☀️ <span data-i18n="solar">Solar</span>
+</button>
+
+<button data-page="report">
+📄 <span data-i18n="report">Report</span>
+</button>
+
+</nav>
+
+<div class="drawertip">
+
+<b>
+🔊 <span data-i18n="voiceSupport">Voice support</span>
+</b>
+
+<small data-i18n="voiceTip">
+Every important question has a speaker button. Tap it to hear the question aloud.
+</small>
+
+</div>
+
+</aside>
+
+<!-- ==========================================
+     TOP BAR
+========================================== -->
+
+<header class="top">
+
+<button class="hamb" id="open" type="button" aria-label="Open navigation menu" aria-controls="drawer" aria-expanded="false">
+☰
+</button>
+<div class="brand">
+    <img
+        src="saven_logo.png"
+        alt="SAVEN Logo"
+        class="saven-nav-logo"
+    >
+</div>
+<div class="topright">
+
+<select id="topLanguage" class="langSelect" aria-label="Choose language">
+
+<option value="en-IN">English</option>
+
+<option value="te-IN">తెలుగు</option>
+
+<option value="hi-IN">हिन्दी</option>
+
+</select>
+
+<div class="profileIcon">
+👤
+</div>
+
+</div>
+
+</header>
+
+<!-- ==========================================
+     HOME
+========================================== -->
+
+<section class="page active" id="home">
+
+<div class="hero">
+
+<div class="heroText">
+
+<div class="eyebrow"
+data-i18n="aiAudit">
+AI-POWERED ENERGY AUDIT
+</div>
+
+<h1>
+<span data-i18n="understandEnergy">
+Understand your energy.
+</span>
+
+<br>
+
+<span data-i18n="saveMoney">
+Save more money.
+</span>
+
+</h1>
+
+<p data-i18n="heroDescription">
+Answer simple questions using voice, checkboxes or typing. SAVEN finds energy usage, major consumers, savings opportunities and solar feasibility.
+</p>
+
+<button
+class="btn primary big"
+data-page="audit">
+
+🎙️ <span data-i18n="startAudit">
+Start Energy Audit
+</span> →
+
+</button>
+
+<div class="trust">
+
+<span>✓ <span data-i18n="simpleLanguage">Simple language</span></span>
+
+<span>✓ <span data-i18n="voiceFriendly">Voice friendly</span></span>
+
+<span>✓ <span data-i18n="transparent">Transparent calculations</span></span>
+
+</div>
+
+</div>
+
+<div class="heroArt saven-hero-image">
+
+    <img
+        src="saven.jpeg"
+        alt="SAVEN — Smart Energy for a Greener Tomorrow"
+        class="saven-image"
+    >
+
+</div>
+
+
+</div>
+
+<div class="quick">
+
+<button data-page="audit">
+
+<span>🎙️</span>
+
+<b data-i18n="energyAudit">
+Energy Audit
+</b>
+
+<small data-i18n="answerQuestions">
+Answer simple questions
+</small>
+
+</button>
+
+<button data-page="dashboard">
+
+<span>📊</span>
+
+<b data-i18n="dashboard">
+Dashboard
+</b>
+
+<small data-i18n="seeResults">
+See your energy results
+</small>
+
+</button>
+
+<button data-page="solar">
+
+<span>☀️</span>
+
+<b data-i18n="solar">
+Solar
+</b>
+
+<small data-i18n="checkSolar">
+Check solar feasibility
+</small>
+
+</button>
+
+<button data-page="report">
+
+<span>📄</span>
+
+<b data-i18n="report">
+Open Full Report
+</b>
+
+<small data-i18n="readReport">
+Read your audit report
+</small>
+
+</button>
+
+</div>
+
+</section>
+
+<!-- ==========================================
+     DASHBOARD
+========================================== -->
+
+<section class="page" id="dashboard">
+
+<div class="pageBackRow">
+    <button class="pageBack" type="button" onclick="goBack()">
+        ← <span data-i18n="back">Back</span>
+    </button>
+</div>
+
+<div class="heading">
+
+<div>
+
+<div class="eyebrow"
+data-i18n="dashboard">
+DASHBOARD
+</div>
+
+<h2 data-i18n="energyDashboard">
+Energy Auditor Dashboard
+</h2>
+
+<p data-i18n="energySituation">
+Your energy situation at a glance.
+</p>
+
+</div>
+
+<button
+class="btn primary"
+data-page="audit">
+
+🎙️ <span data-i18n="newAudit">
+New Audit
+</span>
+
+</button>
+
+</div>
+
+<div class="stats">
+
+<div class="stat">
+
+⚡
+
+<small data-i18n="dailyConsumption">
+Daily Consumption
+</small>
+
+<strong id="dDaily">
+0 <em>kWh</em>
+</strong>
+
+</div>
+
+<div class="stat">
+
+₹
+
+<small data-i18n="monthlyBill">
+Monthly Bill
+</small>
+
+<strong id="dBill">
+₹0
+</strong>
+
+</div>
+
+<div class="stat">
+
+🔎
+
+<small data-i18n="majorConsumer">
+Major Consumer
+</small>
+
+<strong id="dMajor">
+-
+</strong>
+
+</div>
+
+<div class="stat">
+
+☀️
+
+<small data-i18n="solarStatus">
+Solar Status
+</small>
+
+<strong id="dSolar">
+Not Installed
+</strong>
+
+</div>
+
+</div>
+
+<div class="resultbox">
+
+<h3 data-i18n="quickActions">
+Quick actions
+</h3>
+
+<button
+class="btn secondary"
+data-page="audit">
+🎙️ <span data-i18n="energyAudit">Energy Audit</span>
+</button>
+
+<button
+class="btn secondary"
+data-page="solar">
+☀️ <span data-i18n="solar">Solar</span>
+</button>
+
+<button
+class="btn primary"
+data-page="report"
+type="button">
+📄 <span>Open Full Report</span>
+</button>
+
+<div id="dashBars"></div>
+
+</div>
+
+</section>
+
+<!-- ==========================================
+     ENERGY AUDIT
+========================================== -->
+
+<section class="page" id="audit">
+
+<div class="pageBackRow">
+    <button class="pageBack" type="button" onclick="goBack()">
+        ← <span data-i18n="back">Back</span>
+    </button>
+</div>
+
+<div class="heading">
+
+<div>
+
+<div class="eyebrow"
+data-i18n="easyQuestions">
+ENERGY AUDIT • EASY QUESTIONS
+</div>
+
+<h2 data-i18n="tellBusiness">
+Tell us about your business
+</h2>
+
+<p data-i18n="noTechnical">
+You do not need technical knowledge. Tap 🔊 to hear any question.
+</p>
+
+</div>
+
+</div>
+
+<!-- QUESTION 1 -->
+
+<div class="question">
+
+<div class="qtitle">
+
+<span class="qnum">
+1
+</span>
+
+<div class="qtext">
+
+<h3 data-i18n="qBusiness">
+What type of business do you run?
+</h3>
+
+<p data-i18n="chooseClosest">
+Choose the closest option.
+</p>
+
+</div>
+
+<div class="questionVoice">
+
+<button
+class="speak"
+data-say-key="qBusiness">
+🔊
+</button>
+
+<button
+class="voiceAnswer"
+data-voice-question="business"
+title="Answer by voice">
+🎙️
+</button>
+
+</div>
+
+</div>
+
+<div class="voiceStatus" id="businessVoiceStatus"></div>
+
+<div class="choices" id="business">
+
+<button data-v="Grocery shop">
+🏪 <span data-i18n="grocery">Grocery shop</span>
+</button>
+
+<button data-v="Food shop">
+🍛 <span data-i18n="foodShop">Food shop</span>
+</button>
+
+<button data-v="Rice or flour mill">
+⚙️ <span data-i18n="riceMill">Rice / flour mill</span>
+</button>
+
+<button data-v="Workshop">
+🔧 <span data-i18n="workshop">Workshop</span>
+</button>
+
+<button data-v="Farm or dairy">
+🐄 <span data-i18n="farmDairy">Farm / dairy</span>
+</button>
+
+<button data-v="Other">
+🏠 <span data-i18n="other">Other</span>
+</button>
+
+</div>
+
+</div>
+
+<!-- QUESTION 2 -->
+
+<div class="question">
+
+<div class="qtitle">
+
+<span class="qnum">2</span>
+
+<div class="qtext">
+
+<h3 data-i18n="qBill">
+What is your approximate monthly electricity bill?
+</h3>
+
+<p data-i18n="billEstimate">
+An estimate from your latest bill is enough.
+</p>
+
+</div>
+
+<div class="questionVoice">
+
+<button
+class="speak"
+data-say-key="qBill">
+🔊
+</button>
+
+<button
+class="voiceAnswer"
+data-voice-question="bill"
+title="Answer by voice">
+🎙️
+</button>
+
+</div>
+
+</div>
+
+<div class="voiceStatus" id="billVoiceStatus"></div>
+
+<div class="inputrow">
+
+<span>₹</span>
+
+<input
+id="bill"
+type="number"
+placeholder="Example: 2400">
+
+<button
+class="mic"
+data-target="bill"
+data-input-type="number">
+🎙️
+</button>
+
+</div>
+
+</div>
+
+<!-- QUESTION 3 -->
+
+<div class="question">
+
+<div class="qtitle">
+
+<span class="qnum">3</span>
+
+<div class="qtext">
+
+<h3 data-i18n="qEquipment">
+Which equipment do you use?
+</h3>
+
+<p data-i18n="selectAllEquipment">
+Select all the equipment you have.
+</p>
+
+</div>
+
+<div class="questionVoice">
+
+<button
+class="speak"
+data-say-key="qEquipment">
+🔊
+</button>
+
+<button
+class="voiceAnswer"
+data-voice-question="equipment"
+title="Answer by voice">
+🎙️
+</button>
+
+</div>
+
+</div>
+
+<div class="voiceStatus" id="equipmentVoiceStatus"></div>
+
+<div class="checks">
+
+<label class="checkCard">
+<input type="checkbox" value="Fan">
+🌀 <span data-i18n="fan">Fan</span>
+</label>
+
+<label class="checkCard">
+<input type="checkbox" value="Light">
+💡 <span data-i18n="light">Light</span>
+</label>
+
+<label class="checkCard">
+<input type="checkbox" value="AC">
+❄️ <span data-i18n="ac">AC</span>
+</label>
+
+<label class="checkCard">
+<input type="checkbox" value="Refrigerator">
+❄️ <span data-i18n="refrigerator">Refrigerator</span>
+</label>
+
+<label class="checkCard">
+<input type="checkbox" value="Cooler">
+🌬️ <span data-i18n="cooler">Cooler</span>
+</label>
+
+<label class="checkCard">
+<input type="checkbox" value="Water Pump">
+💧 <span data-i18n="waterPump">Water Pump</span>
+</label>
+
+<label class="checkCard">
+<input type="checkbox" value="Rice Mill">
+⚙️ <span data-i18n="riceMillOnly">Rice Mill</span>
+</label>
+
+<label class="checkCard">
+<input type="checkbox" value="Motor">
+🔩 <span data-i18n="motor">Motor</span>
+</label>
+
+<label class="checkCard">
+<input type="checkbox" value="Computer">
+💻 <span data-i18n="computer">Computer</span>
+</label>
+
+<label class="checkCard">
+<input type="checkbox" value="TV">
+📺 <span data-i18n="tv">TV</span>
+</label>
+
+<label class="checkCard">
+<input type="checkbox" value="Other">
+➕ <span data-i18n="other">Other</span>
+</label>
+
+</div>
+
+<div id="quantityArea" class="quantityArea"></div>
+
+</div>
+
+<!-- QUESTION 4 -->
+
+<div class="question">
+
+<div class="qtitle">
+
+<span class="qnum">4</span>
+
+<div class="qtext">
+
+<h3 data-i18n="qHours">
+How many hours does each selected appliance run per day?
+</h3>
+
+<p data-i18n="simpleAverage">
+Enter the average daily hours for each appliance you selected above.
+</p>
+
+</div>
+
+<div class="questionVoice">
+
+<button
+class="speak"
+data-say-key="qHours">
+🔊
+</button>
+
+<button
+class="voiceAnswer"
+data-voice-question="hours"
+title="Answer by voice">
+🎙️
+</button>
+
+</div>
+
+</div>
+
+<div class="voiceStatus" id="hoursVoiceStatus"></div>
+
+<div id="hoursArea" class="hours"></div>
+
+<p
+style="font-size:11px;color:#65736c"
+data-i18n="voiceExample">
+🎙️ You can also say: “Fan 8 hours, light 6 hours and refrigerator 24 hours.”
+</p>
+
+</div>
+
+<!-- QUESTION 5 -->
+
+<div class="question">
+
+<div class="qtitle">
+
+<span class="qnum">5</span>
+
+<div class="qtext">
+
+<h3 data-i18n="qSolar">
+Do you already have solar panels?
+</h3>
+
+<p data-i18n="solarNext">
+Your answer decides the next questions.
+</p>
+
+</div>
+
+<div class="questionVoice">
+
+<button
+class="speak"
+data-say-key="qSolar">
+🔊
+</button>
+
+<button
+class="voiceAnswer"
+data-voice-question="solar"
+title="Answer by voice">
+🎙️
+</button>
+
+</div>
+
+</div>
+
+<div class="voiceStatus" id="solarVoiceStatus"></div>
+
+<div class="solarChoices">
+
+<button id="yesSolar">
+
+☀️
+
+<b data-i18n="yesSolar">
+Yes, I have solar
+</b>
+
+<small data-i18n="existingSystem">
+Ask about your existing system.
+</small>
+
+</button>
+
+<button id="noSolar">
+
+🏠
+
+<b data-i18n="noSolar">
+No, I don't have solar
+</b>
+
+<small data-i18n="solarOpportunity">
+Check whether solar could help.
+</small>
+
+</button>
+
+</div>
+
+</div>
+
+<!-- SOLAR YES -->
+
+<div
+class="question conditional"
+id="solarYesQ">
+
+<div class="qtitle">
+
+<span class="qnum">6</span>
+
+<div class="qtext">
+
+<h3 data-i18n="qExistingSolar">
+What do you know about your existing solar system?
+</h3>
+
+<p data-i18n="simpleDetails">
+Simple details are enough.
+</p>
+
+</div>
+
+<div class="questionVoice">
+
+<button
+class="speak"
+data-say-key="qExistingSolar">
+🔊
+</button>
+
+<button
+class="voiceAnswer"
+data-voice-question="existingSolar"
+title="Answer by voice">
+🎙️
+</button>
+
+</div>
+
+</div>
+
+<div class="voiceStatus" id="existingSolarVoiceStatus"></div>
+
+<div class="hours">
+
+<label>
+
+<span data-i18n="solarSize">
+Approx. solar size
+</span>
+
+<div class="dynamicInputWrap">
+
+<input
+id="solarSize"
+placeholder="Example: 3 kW">
+
+<button
+class="dynamicMic"
+data-target="solarSize">
+🎙️
+</button>
+
+</div>
+
+</label>
+
+<label>
+
+<span data-i18n="monthlyGeneration">
+Monthly generation
+</span>
+
+<div class="dynamicInputWrap">
+
+<input
+id="solarGen"
+placeholder="Example: 250 units">
+
+<button
+class="dynamicMic"
+data-target="solarGen">
+🎙️
+</button>
+
+</div>
+
+</label>
+
+<label>
+
+<span data-i18n="battery">
+Battery?
+</span>
+
+<select id="battery">
+
+<option>No</option>
+<option>Yes</option>
+<option>Not sure</option>
+
+</select>
+
+</label>
+
+</div>
+
+</div>
+
+<!-- SOLAR NO -->
+
+<div
+class="question conditional"
+id="solarNoQ">
+
+<div class="qtitle">
+
+<span class="qnum">6</span>
+
+<div class="qtext">
+
+<h3 data-i18n="qRoof">
+How much roof space do you have for solar?
+</h3>
+
+<p data-i18n="closestAnswer">
+You can choose the closest answer.
+</p>
+
+</div>
+
+<div class="questionVoice">
+
+<button
+class="speak"
+data-say-key="qRoof">
+🔊
+</button>
+
+<button
+class="voiceAnswer"
+data-voice-question="roof"
+title="Answer by voice">
+🎙️
+</button>
+
+</div>
+
+</div>
+
+<div class="voiceStatus" id="roofVoiceStatus"></div>
+
+<div class="choices" id="roof">
+
+<button data-v="Good roof space">
+🏠 <span data-i18n="goodRoof">Good roof space</span>
+</button>
+
+<button data-v="Some roof space">
+🏡 <span data-i18n="someRoof">Some roof space</span>
+</button>
+
+<button data-v="Very little roof space">
+🏚️ <span data-i18n="littleRoof">Very little roof space</span>
+</button>
+
+<button data-v="Not sure">
+❓ <span data-i18n="notSure">Not sure</span>
+</button>
+
+</div>
+
+<p
+style="font-size:11px;color:#65736c"
+data-i18n="solarDisclaimer">
+☀️ Final solar sizing must be checked by a qualified installer for roof strength, shade and local conditions.
+</p>
+
+</div>
+
+<button class="btn primary analyze" id="analyze" type="button">
+    ⚡ <span data-i18n="analyzeGenerate">Analyze Energy & Generate Report</span>
+</button>
+
+</section>
+
+<!-- ==========================================
+     ANALYSIS
+========================================== -->
+
+<section class="page" id="analysis">
+
+<div class="pageBackRow">
+    <button class="pageBack" type="button" onclick="goBack()">
+        ← <span data-i18n="back">Back</span>
+    </button>
+</div>
+
+<div class="heading">
+
+<div>
+
+<div class="eyebrow"
+data-i18n="results">
+RESULTS
+</div>
+
+<h2 data-i18n="energyAnalysis">
+Your energy analysis
+</h2>
+
+<p data-i18n="processedAnswers">
+SAVEN has processed your answers.
+</p>
+
+</div>
+
+<div class="reportActions" style="margin-top:0">
+
+<button
+class="btn secondary"
+id="readAnalysis"
+type="button">
+
+🔊 <span data-i18n="readCompleteAnalysis">
+Read Complete Analysis
+</span>
+
+</button>
+
+</div>
+
+</div>
+
+<div class="stats">
+
+<div class="stat">
+
+⚡
+
+<small data-i18n="estimatedDaily">
+Estimated Daily Use
+</small>
+
+<strong id="rDaily">
+0 <em>kWh</em>
+</strong>
+
+</div>
+
+<div class="stat">
+
+₹
+
+<small data-i18n="monthlyBill">
+Monthly Bill
+</small>
+
+<strong id="rBill">
+₹0
+</strong>
+
+</div>
+
+<div class="stat">
+
+🔎
+
+<small data-i18n="majorConsumer">
+Major Consumer
+</small>
+
+<strong id="rMajor">
+-
+</strong>
+
+</div>
+
+<div class="stat">
+
+☀️
+
+<small data-i18n="solar">
+Solar
+</small>
+
+<strong id="rSolar">
+Recommended
+</strong>
+
+</div>
+
+</div>
+
+<div class="resultbox">
+
+<h3 data-i18n="energyByEquipment">
+Energy by equipment
+</h3>
+
+<div id="bars"></div>
+
+<div
+class="message"
+id="resultMessage">
+</div>
+
+</div>
+
+<div class="center">
+
+<button
+class="btn primary"
+data-page="report">
+
+📄 <span data-i18n="openFullReport">
+Open Full Report
+</span>
+
+</button>
+
+</div>
+
+</section>
+
+<!-- ==========================================
+     SOLAR PAGE
+========================================== -->
+
+<section class="page" id="solar">
+
+<div class="pageBackRow">
+    <button class="pageBack" type="button" onclick="goBack()">
+        ← <span data-i18n="back">Back</span>
+    </button>
+</div>
+
+<div class="heading">
+
+<div>
+
+<div class="eyebrow"
+data-i18n="solar">
+SOLAR
+</div>
+
+<h2 data-i18n="solarFeasibility">
+Solar feasibility
+</h2>
+
+<p data-i18n="solarInitial">
+Initial estimate only; final sizing requires a site assessment.
+</p>
+
+</div>
+
+</div>
+
+<div class="solarbox">
+
+<div class="solarScore">
+
+☀️
+
+<div>
+
+<small data-i18n="initialRecommendation">
+Initial recommendation
+</small>
+
+<strong id="solarResult">
+GOOD
+</strong>
+
+</div>
+
+</div>
+
+<div class="solarNums">
+
+<div>
+
+<small data-i18n="dailyNeed">
+Daily need
+</small>
+
+<b id="sDaily">
+0 kWh
+</b>
+
+</div>
+
+<div>
+
+<small data-i18n="possibleSystem">
+Possible system range
+</small>
+
+<b id="sRange">
+1–2 kW
+</b>
+
+</div>
+
+<div>
+
+<small data-i18n="gridReduction">
+Potential grid reduction
+</small>
+
+<b>
+60–80%
+</b>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="vendorTitle">
+
+<div class="eyebrow">
+FRONTEND DEMO
+</div>
+
+<h3 data-i18n="providerRecommendations">
+Solar provider recommendations
+</h3>
+
+<p data-i18n="dummyVendors">
+These are dummy vendor cards for UI testing. Replace with verified government-empanelled/vendor data before deployment.
+</p>
+
+</div>
+
+<div class="vendors" id="vendors"></div>
+
+</section>
+
+<!-- ==========================================
+     REPORT
+========================================== -->
+
+<section class="page" id="report">
+
+<div class="pageBackRow">
+    <button class="pageBack" type="button" onclick="goBack()">
+        ← <span data-i18n="back">Back</span>
+    </button>
+</div>
+
+<div class="heading">
+
+<div>
+
+<div class="eyebrow"
+data-i18n="finalReport">
+FINAL REPORT
+</div>
+
+<h2 data-i18n="savenAuditReport">
+SAVEN Energy Audit Report
+</h2>
+
+<p data-i18n="reportDescription">
+Recommendations, consumption details and energy-saving tips.
+</p>
+
+</div>
+
+<button
+class="btn secondary"
+id="read">
+
+🔊 <span data-i18n="readCompleteReport">
+Read Complete Report
+</span>
+
+</button>
+
+</div>
+
+<div class="report">
+
+<div class="reportHead">
+
+<img
+    src="saven_logo.png"
+    alt="SAVEN Logo"
+    style="
+        display:block;
+        width:220px;
+        max-height:100px;
+        object-fit:contain;
+        margin:0 auto;
+    "
+>
+<p data-i18n="energyAuditReport">
+Energy Audit Report
+</p>
+
+<div>
+🏪 ⚡ ☀️
+</div>
+
+</div>
+
+<div class="reportStats">
+
+<div>
+
+<small data-i18n="dailyConsumption">
+Daily consumption
+</small>
+
+<b id="repDaily">
+0 kWh
+</b>
+
+</div>
+
+<div>
+
+<small data-i18n="monthlyBill">
+Monthly bill
+</small>
+
+<b id="repBill">
+₹0
+</b>
+
+</div>
+
+<div>
+
+<small data-i18n="majorConsumer">
+Major consumer
+</small>
+
+<b id="repMajor">
+-
+</b>
+
+</div>
+
+</div>
+
+<h3>
+💡 <span data-i18n="recommendations">
+Recommendations
+</span>
+</h3>
+
+<ul id="recs"></ul>
+
+<h3>
+☀️ <span data-i18n="solarRecommendation">
+Solar recommendation
+</span>
+</h3>
+
+<div
+class="message"
+id="solarRec">
+</div>
+
+<h3>
+🧾 <span data-i18n="savingTips">
+Energy-saving tips
+</span>
+</h3>
+
+<ul>
+
+<li data-i18n="tip1">
+Switch off equipment when it is not needed.
+</li>
+
+<li data-i18n="tip2">
+Use efficient LED lighting.
+</li>
+
+<li data-i18n="tip3">
+Maintain refrigerators, motors and pumps regularly.
+</li>
+
+<li data-i18n="tip4">
+Track your monthly electricity bill after improvements.
+</li>
+
+</ul>
+
+<div class="reportActions">
+
+<button
+class="btn primary"
+onclick="window.print()">
+
+⬇ <span data-i18n="savePDF">
+Print / Save PDF
+</span>
+
+</button>
+
+<button
+class="btn secondary"
+id="read2">
+
+🔊 <span data-i18n="readCompleteReport">
+Read Complete Report
+</span>
+
+</button>
+
+</div>
+
+</div>
+
+</section>
+
+<footer class="site-footer">
+    <div>
+        <strong>SAVEN</strong>
+        <span data-i18n="ruralEnergyAssistant">Rural Energy Assistant</span>
+    </div>
+    <div class="footer-links" aria-label="Explore SAVEN">
+        <button type="button" data-page="home" data-i18n="home">Home</button>
+        <button type="button" data-page="audit" data-i18n="energyAudit">Energy Audit</button>
+        <button type="button" data-page="solar" data-i18n="solar">Solar</button>
+        <button type="button" data-page="report" data-i18n="report">Report</button>
+        <button type="button" class="footer-top" aria-label="Back to top">↑ Top</button>
+    </div>
+</footer>
+
+<div class="speechControl" id="speechControl" aria-live="polite">
+    <span class="speechNow" id="speechNow">Reading...</span>
+    <button class="stopSpeech" id="stopSpeech" type="button">
+        ■ <span data-i18n="stopReading">Stop Reading</span>
+    </button>
+</div>
+
+<script>
+
+/* =====================================================
+   SAVEN STATE
+===================================================== */
+
+const state={
+    lang:'en-IN',
+    business:'',
+    bill:0,
+    solar:'',
+    roof:'',
+    daily:0,
+    major:'',
+    rows:[],
+    quantities:{},
+    hours:{},
+    hasCompletedAudit:false,
+    backendRecommendations:null,
+    backendSolarSummary:null,
+    backendML:null
+};
+
+/* =====================================================
+   LATEST COMPLETED AUDIT STORAGE
+   ONLY FOR KEEPING THE MOST RECENT GENERATED AUDIT
+===================================================== */
+
+const LATEST_AUDIT_KEY='saven_latest_audit';
+
+function saveLatestAudit(){
+
+    sessionStorage.setItem(
+        LATEST_AUDIT_KEY,
+        JSON.stringify({
+
+            lang:state.lang,
+
+            business:state.business,
+
+            bill:state.bill,
+
+            solar:state.solar,
+
+            roof:state.roof,
+
+            daily:state.daily,
+
+            major:state.major,
+
+            rows:state.rows,
+
+            quantities:state.quantities,
+
+            hours:state.hours,
+
+            hasCompletedAudit:true
+
+        })
+    );
+
+}
+
+function restoreLatestAudit(){
+
+    try{
+
+        const raw=
+            sessionStorage.getItem(
+                LATEST_AUDIT_KEY
+            );
+
+        if(!raw)
+            return false;
+
+        const data=
+            JSON.parse(raw);
+
+        if(
+            !data ||
+            !data.hasCompletedAudit
+        )
+            return false;
+
+
+        state.lang=
+            data.lang || state.lang;
+
+        state.business=
+            data.business || '';
+
+        state.bill=
+            Number(data.bill) || 0;
+
+        state.solar=
+            data.solar || '';
+
+        state.roof=
+            data.roof || '';
+
+        state.daily=
+            Number(data.daily) || 0;
+
+        state.major=
+            data.major || '';
+
+        state.rows=
+            Array.isArray(data.rows)
+            ? data.rows
+            : [];
+
+        state.quantities=
+            data.quantities || {};
+
+        state.hours=
+            data.hours || {};
+
+        state.hasCompletedAudit=true;
+
+        return true;
+
+    }catch(error){
+
+        console.warn(
+            'Could not restore latest SAVEN audit.',
+            error
+        );
+
+        return false;
+
+    }
+
+}
+/* =====================================================
+   LANGUAGE NAMES
+===================================================== */
+
+const names={
+
+    'en-IN':'English',
+
+    'te-IN':'తెలుగు',
+
+    'hi-IN':'हिन्दी'
+
+};
+
+
+/* =====================================================
+   TRANSLATIONS
+===================================================== */
+
+const T={
+
+'en-IN':{
+
+welcome:'WELCOME TO SAVEN',
+chooseLanguage:'Choose your language',
+languageComfort:'Select the language you are most comfortable speaking.',
+continue:'Continue →',
+changeLater:'You can change this later.',
+
+energyDashboard:'Energy Auditor Dashboard',
+simpleEnergyCentre:'Your simple energy control centre',
+home:'Home',
+dashboard:'Energy Auditor Dashboard',
+energyAudit:'Energy Audit',
+solar:'Solar',
+report:'Report',
+voiceSupport:'Voice support',
+voiceTip:'Every important question has a speaker button. Tap it to hear the question aloud.',
+ruralEnergyAssistant:'Rural Energy Assistant',
+
+aiAudit:'AI-POWERED ENERGY AUDIT',
+understandEnergy:'Understand your energy.',
+saveMoney:'Save more money.',
+heroDescription:'Answer simple questions using voice, checkboxes or typing. SAVEN finds energy usage, major consumers, savings opportunities and solar feasibility.',
+startAudit:'Start Energy Audit',
+simpleLanguage:'Simple language',
+voiceFriendly:'Voice friendly',
+transparent:'Transparent calculations',
+speakBubble:'“Just speak. SAVEN will guide you.”',
+
+answerQuestions:'Answer simple questions',
+seeResults:'See your energy results',
+checkSolar:'Check solar feasibility',
+readReport:'Read your audit report',
+
+energySituation:'Your energy situation at a glance.',
+newAudit:'New Audit',
+dailyConsumption:'Daily Consumption',
+monthlyBill:'Monthly Bill',
+majorConsumer:'Major Consumer',
+solarStatus:'Solar Status',
+quickActions:'Quick actions',
+
+easyQuestions:'ENERGY AUDIT • EASY QUESTIONS',
+tellBusiness:'Tell us about your business',
+noTechnical:'You do not need technical knowledge. Tap 🔊 to hear any question.',
+
+qBusiness:'What type of business do you run?',
+chooseClosest:'Choose the closest option.',
+grocery:'Grocery shop',
+foodShop:'Food shop',
+riceMill:'Rice / flour mill',
+workshop:'Workshop',
+farmDairy:'Farm / dairy',
+other:'Other',
+
+qBill:'What is your approximate monthly electricity bill?',
+billEstimate:'An estimate from your latest bill is enough.',
+
+qEquipment:'Which equipment do you use?',
+selectAllEquipment:'Select all the equipment you have.',
+fan:'Fan',
+light:'Light',
+ac:'AC',
+refrigerator:'Refrigerator',
+cooler:'Cooler',
+waterPump:'Water Pump',
+riceMillOnly:'Rice Mill',
+motor:'Motor',
+computer:'Computer',
+tv:'TV',
+
+qHours:'How many hours does each selected appliance run per day?',
+simpleAverage:'Enter the average daily hours for each appliance you selected above.',
+voiceExample:'🎙️ You can also say: “Fan 8 hours, light 6 hours and refrigerator 24 hours.”',
+
+qSolar:'Do you already have solar panels?',
+solarNext:'Your answer decides the next questions.',
+yesSolar:'Yes, I have solar',
+noSolar:"No, I don't have solar",
+existingSystem:'Ask about your existing system.',
+solarOpportunity:'Check whether solar could help.',
+
+qExistingSolar:'What do you know about your existing solar system?',
+simpleDetails:'Simple details are enough.',
+solarSize:'Approx. solar size',
+monthlyGeneration:'Monthly generation',
+battery:'Battery?',
+
+qRoof:'How much roof space do you have for solar?',
+closestAnswer:'You can choose the closest answer.',
+goodRoof:'Good roof space',
+someRoof:'Some roof space',
+littleRoof:'Very little roof space',
+notSure:'Not sure',
+
+solarDisclaimer:'☀️ Final solar sizing must be checked by a qualified installer for roof strength, shade and local conditions.',
+
+analyzeGenerate:'Analyze Energy & Generate Report',
+
+results:'RESULTS',
+energyAnalysis:'Your energy analysis',
+processedAnswers:'SAVEN has processed your answers.',
+estimatedDaily:'Estimated Daily Use',
+energyByEquipment:'Energy by equipment',
+openFullReport:'Open Full Report',
+
+solarFeasibility:'Solar feasibility',
+solarInitial:'Initial estimate only; final sizing requires a site assessment.',
+initialRecommendation:'Initial recommendation',
+dailyNeed:'Daily need',
+possibleSystem:'Possible system range',
+gridReduction:'Potential grid reduction',
+providerRecommendations:'Solar provider recommendations',
+dummyVendors:'These are dummy vendor cards for UI testing. Replace with verified government-empanelled/vendor data before deployment.',
+
+finalReport:'FINAL REPORT',
+savenAuditReport:'SAVEN Energy Audit Report',
+reportDescription:'Recommendations, consumption details and energy-saving tips.',
+readReportSummary:'Read report summary',
+energyAuditReport:'Energy Audit Report',
+recommendations:'Recommendations',
+solarRecommendation:'Solar recommendation',
+savingTips:'Energy-saving tips',
+tip1:'Switch off equipment when it is not needed.',
+tip2:'Use efficient LED lighting.',
+tip3:'Maintain refrigerators, motors and pumps regularly.',
+tip4:'Track your monthly electricity bill after improvements.',
+savePDF:'Print / Save PDF',
+readSummary:'Read Summary',
+readCompleteReport:'Read Complete Report',
+back:'Back',
+stopReading:'Stop Reading',
+readCompleteAnalysis:'Read Complete Analysis'
+
+},
+
+'te-IN':{
+
+welcome:'SAVEN కు స్వాగతం',
+chooseLanguage:'మీ భాషను ఎంచుకోండి',
+languageComfort:'మీకు సౌకర్యంగా ఉన్న భాషను ఎంచుకోండి.',
+continue:'కొనసాగించండి →',
+changeLater:'మీరు తర్వాత భాషను మార్చవచ్చు.',
+
+energyDashboard:'ఎనర్జీ ఆడిటర్ డ్యాష్‌బోర్డ్',
+simpleEnergyCentre:'మీ సులభమైన ఎనర్జీ కంట్రోల్ సెంటర్',
+home:'హోమ్',
+dashboard:'ఎనర్జీ ఆడిటర్ డ్యాష్‌బోర్డ్',
+energyAudit:'ఎనర్జీ ఆడిట్',
+solar:'సోలార్',
+report:'రిపోర్ట్',
+voiceSupport:'వాయిస్ సపోర్ట్',
+voiceTip:'ప్రతి ముఖ్యమైన ప్రశ్నకు స్పీకర్ బటన్ ఉంది. ప్రశ్న వినడానికి నొక్కండి.',
+ruralEnergyAssistant:'గ్రామీణ ఎనర్జీ సహాయకుడు',
+
+aiAudit:'AI ఆధారిత ఎనర్జీ ఆడిట్',
+understandEnergy:'మీ ఎనర్జీని అర్థం చేసుకోండి.',
+saveMoney:'ఎక్కువ డబ్బు ఆదా చేయండి.',
+heroDescription:'వాయిస్, చెక్‌బాక్స్ లేదా టైపింగ్ ద్వారా సులభమైన ప్రశ్నలకు సమాధానం ఇవ్వండి. SAVEN మీ ఎనర్జీ వినియోగం, ఎక్కువ వినియోగించే పరికరాలు, ఆదా అవకాశాలు మరియు సోలార్ అవకాశాన్ని గుర్తిస్తుంది.',
+startAudit:'ఎనర్జీ ఆడిట్ ప్రారంభించండి',
+simpleLanguage:'సులభమైన భాష',
+voiceFriendly:'వాయిస్ సౌకర్యం',
+transparent:'స్పష్టమైన లెక్కలు',
+speakBubble:'“మాట్లాడండి. SAVEN మీకు మార్గనిర్దేశం చేస్తుంది.”',
+
+answerQuestions:'సులభమైన ప్రశ్నలకు సమాధానం ఇవ్వండి',
+seeResults:'మీ ఎనర్జీ ఫలితాలను చూడండి',
+checkSolar:'సోలార్ అవకాశాన్ని చూడండి',
+readReport:'మీ ఆడిట్ రిపోర్ట్ చదవండి',
+
+energySituation:'మీ ఎనర్జీ పరిస్థితిని ఒక చూపులో చూడండి.',
+newAudit:'కొత్త ఆడిట్',
+dailyConsumption:'రోజువారీ వినియోగం',
+monthlyBill:'నెలవారీ బిల్లు',
+majorConsumer:'ఎక్కువ వినియోగించే పరికరం',
+solarStatus:'సోలార్ స్థితి',
+quickActions:'త్వరిత చర్యలు',
+
+easyQuestions:'ఎనర్జీ ఆడిట్ • సులభమైన ప్రశ్నలు',
+tellBusiness:'మీ వ్యాపారం గురించి చెప్పండి',
+noTechnical:'మీకు సాంకేతిక పరిజ్ఞానం అవసరం లేదు. ప్రశ్న వినడానికి 🔊 నొక్కండి.',
+
+qBusiness:'మీరు ఏ రకమైన వ్యాపారం చేస్తున్నారు?',
+chooseClosest:'సరైన ఎంపికను ఎంచుకోండి.',
+grocery:'కిరాణా దుకాణం',
+foodShop:'ఆహార దుకాణం',
+riceMill:'బియ్యం / పిండి మిల్లు',
+workshop:'వర్క్‌షాప్',
+farmDairy:'వ్యవసాయం / డెయిరీ',
+other:'ఇతర',
+
+qBill:'మీ సుమారు నెలవారీ విద్యుత్ బిల్లు ఎంత?',
+billEstimate:'మీ తాజా బిల్లు నుండి సుమారు మొత్తాన్ని ఇవ్వండి.',
+
+qEquipment:'మీరు ఏ పరికరాలను ఉపయోగిస్తున్నారు?',
+selectAllEquipment:'మీ వద్ద ఉన్న అన్ని పరికరాలను ఎంచుకోండి.',
+fan:'ఫ్యాన్',
+light:'లైట్',
+ac:'ఏసీ',
+refrigerator:'రిఫ్రిజిరేటర్',
+cooler:'కూలర్',
+waterPump:'నీటి పంపు',
+riceMillOnly:'రైస్ మిల్',
+motor:'మోటార్',
+computer:'కంప్యూటర్',
+tv:'టీవీ',
+
+qHours:'మీరు ఎంచుకున్న ప్రతి పరికరం రోజుకు ఎన్ని గంటలు పనిచేస్తుంది?',
+simpleAverage:'పై ఎంచుకున్న ప్రతి పరికరానికి రోజువారీ సగటు గంటలు నమోదు చేయండి.',
+voiceExample:'🎙️ ఇలా చెప్పవచ్చు: “ఫ్యాన్ 8 గంటలు, లైట్ 6 గంటలు, రిఫ్రిజిరేటర్ 24 గంటలు.”',
+
+qSolar:'మీ వద్ద ఇప్పటికే సోలార్ ప్యానెల్స్ ఉన్నాయా?',
+solarNext:'మీ సమాధానం ఆధారంగా తదుపరి ప్రశ్నలు వస్తాయి.',
+yesSolar:'అవును, సోలార్ ఉంది',
+noSolar:'లేదు, సోలార్ లేదు',
+existingSystem:'మీ ప్రస్తుత సిస్టమ్ గురించి చెప్పండి.',
+solarOpportunity:'సోలార్ మీకు ఉపయోగపడుతుందో చూడండి.',
+
+qExistingSolar:'మీ ప్రస్తుత సోలార్ సిస్టమ్ గురించి మీకు ఏమి తెలుసు?',
+simpleDetails:'సాధారణ వివరాలు సరిపోతాయి.',
+solarSize:'సుమారు సోలార్ పరిమాణం',
+monthlyGeneration:'నెలవారీ ఉత్పత్తి',
+battery:'బ్యాటరీ ఉందా?',
+
+qRoof:'సోలార్ కోసం మీ వద్ద ఎంత పైకప్పు స్థలం ఉంది?',
+closestAnswer:'సరైన ఎంపికను ఎంచుకోండి.',
+goodRoof:'మంచి పైకప్పు స్థలం',
+someRoof:'కొంత పైకప్పు స్థలం',
+littleRoof:'చాలా తక్కువ స్థలం',
+notSure:'తెలియదు',
+
+solarDisclaimer:'☀️ తుది సోలార్ పరిమాణాన్ని పైకప్పు బలం, నీడ మరియు స్థానిక పరిస్థితులను పరిశీలించిన అర్హత కలిగిన నిపుణుడు నిర్ణయించాలి.',
+
+analyzeGenerate:'ఎనర్జీని విశ్లేషించి రిపోర్ట్ రూపొందించండి',
+
+results:'ఫలితాలు',
+energyAnalysis:'మీ ఎనర్జీ విశ్లేషణ',
+processedAnswers:'SAVEN మీ సమాధానాలను విశ్లేషించింది.',
+estimatedDaily:'అంచనా రోజువారీ వినియోగం',
+energyByEquipment:'పరికరాల వారీగా ఎనర్జీ వినియోగం',
+openFullReport:'పూర్తి రిపోర్ట్ తెరవండి',
+
+solarFeasibility:'సోలార్ అవకాశం',
+solarInitial:'ఇది ప్రాథమిక అంచనా మాత్రమే. తుది పరిమాణానికి స్థల పరిశీలన అవసరం.',
+initialRecommendation:'ప్రాథమిక సిఫార్సు',
+dailyNeed:'రోజువారీ అవసరం',
+possibleSystem:'సాధ్యమైన సిస్టమ్ పరిమాణం',
+gridReduction:'గ్రిడ్ వినియోగం తగ్గే అవకాశం',
+providerRecommendations:'సోలార్ ప్రొవైడర్ సిఫార్సులు',
+dummyVendors:'ఇవి UI పరీక్ష కోసం డెమో కార్డులు మాత్రమే. ఉపయోగించే ముందు ధృవీకరించిన డేటాను ఉపయోగించండి.',
+
+finalReport:'తుది రిపోర్ట్',
+savenAuditReport:'SAVEN ఎనర్జీ ఆడిట్ రిపోర్ట్',
+reportDescription:'సిఫార్సులు, వినియోగ వివరాలు మరియు ఎనర్జీ ఆదా చిట్కాలు.',
+readReportSummary:'రిపోర్ట్ సారాంశం వినండి',
+energyAuditReport:'ఎనర్జీ ఆడిట్ రిపోర్ట్',
+recommendations:'సిఫార్సులు',
+solarRecommendation:'సోలార్ సిఫార్సు',
+savingTips:'ఎనర్జీ ఆదా చిట్కాలు',
+tip1:'అవసరం లేనప్పుడు పరికరాలను ఆపివేయండి.',
+tip2:'సమర్థవంతమైన LED లైట్లను ఉపయోగించండి.',
+tip3:'రిఫ్రిజిరేటర్లు, మోటార్లు మరియు పంపులను క్రమం తప్పకుండా నిర్వహించండి.',
+tip4:'మార్పుల తర్వాత నెలవారీ విద్యుత్ బిల్లును గమనించండి.',
+savePDF:'ప్రింట్ / PDF గా సేవ్ చేయండి',
+readSummary:'సారాంశం వినండి',
+readCompleteReport:'పూర్తి రిపోర్ట్ వినండి',
+back:'వెనక్కి',
+stopReading:'చదవడం ఆపండి',
+readCompleteAnalysis:'పూర్తి విశ్లేషణ వినండి'
+
+},
+
+'hi-IN':{
+
+welcome:'SAVEN में आपका स्वागत है',
+chooseLanguage:'अपनी भाषा चुनें',
+languageComfort:'वह भाषा चुनें जिसमें आप सबसे सहज हैं।',
+continue:'जारी रखें →',
+changeLater:'आप बाद में भाषा बदल सकते हैं.',
+
+energyDashboard:'ऊर्जा ऑडिटर डैशबोर्ड',
+simpleEnergyCentre:'आपका सरल ऊर्जा नियंत्रण केंद्र',
+home:'होम',
+dashboard:'ऊर्जा ऑडिटर डैशबोर्ड',
+energyAudit:'ऊर्जा ऑडिट',
+solar:'सोलर',
+report:'रिपोर्ट',
+voiceSupport:'वॉइस सपोर्ट',
+voiceTip:'हर महत्वपूर्ण प्रश्न के लिए स्पीकर बटन है। प्रश्न सुनने के लिए दबाएँ।',
+ruralEnergyAssistant:'ग्रामीण ऊर्जा सहायक',
+
+aiAudit:'AI आधारित ऊर्जा ऑडिट',
+understandEnergy:'अपनी ऊर्जा को समझें.',
+saveMoney:'अधिक पैसे बचाएँ.',
+heroDescription:'वॉइस, चेकबॉक्स या टाइपिंग से आसान सवालों के जवाब दें। SAVEN ऊर्जा उपयोग, मुख्य उपकरण, बचत के अवसर और सोलर संभावना बताता है।',
+startAudit:'ऊर्जा ऑडिट शुरू करें',
+simpleLanguage:'सरल भाषा',
+voiceFriendly:'वॉइस सुविधा',
+transparent:'पारदर्शी गणना',
+speakBubble:'“बस बोलिए। SAVEN आपका मार्गदर्शन करेगा।”',
+
+answerQuestions:'आसान सवालों के जवाब दें',
+seeResults:'अपने ऊर्जा परिणाम देखें',
+checkSolar:'सोलर संभावना देखें',
+readReport:'अपनी ऑडिट रिपोर्ट पढ़ें',
+
+energySituation:'अपनी ऊर्जा स्थिति एक नज़र में देखें।',
+newAudit:'नया ऑडिट',
+dailyConsumption:'दैनिक खपत',
+monthlyBill:'मासिक बिल',
+majorConsumer:'मुख्य उपभोक्ता',
+solarStatus:'सोलर स्थिति',
+quickActions:'त्वरित कार्य',
+
+easyQuestions:'ऊर्जा ऑडिट • आसान सवाल',
+tellBusiness:'अपने व्यवसाय के बारे में बताएं',
+noTechnical:'आपको तकनीकी ज्ञान की आवश्यकता नहीं है। सवाल सुनने के लिए 🔊 दबाएँ।',
+
+qBusiness:'आप किस प्रकार का व्यवसाय चलाते हैं?',
+chooseClosest:'सबसे सही विकल्प चुनें।',
+grocery:'किराना दुकान',
+foodShop:'खाने की दुकान',
+riceMill:'चावल / आटा मिल',
+workshop:'वर्कशॉप',
+farmDairy:'फार्म / डेयरी',
+other:'अन्य',
+
+qBill:'आपका लगभग मासिक बिजली बिल कितना है?',
+billEstimate:'अपने नवीनतम बिल से अनुमानित राशि दें.',
+
+qEquipment:'आप कौन से उपकरण इस्तेमाल करते हैं?',
+selectAllEquipment:'अपने सभी उपकरण चुनें।',
+fan:'पंखा',
+light:'लाइट',
+ac:'एसी',
+refrigerator:'फ्रिज',
+cooler:'कूलर',
+waterPump:'पानी का पंप',
+riceMillOnly:'राइस मिल',
+motor:'मोटर',
+computer:'कंप्यूटर',
+tv:'टीवी',
+
+qHours:'आपके चुने हुए प्रत्येक उपकरण को रोज़ कितने घंटे चलाया जाता है?',
+simpleAverage:'ऊपर चुने गए हर उपकरण के लिए रोज़ के औसत घंटे दर्ज करें।',
+voiceExample:'🎙️ ऐसे भी बोल सकते हैं: “पंखा 8 घंटे, लाइट 6 घंटे और फ्रिज 24 घंटे।”',
+
+qSolar:'क्या आपके पास पहले से सोलर पैनल हैं?',
+solarNext:'आपके उत्तर के आधार पर अगले सवाल आएँगे.',
+yesSolar:'हाँ, मेरे पास सोलर है',
+noSolar:'नहीं, मेरे पास सोलर नहीं है',
+existingSystem:'अपने मौजूदा सिस्टम के बारे में बताएं।',
+solarOpportunity:'देखें कि सोलर आपके लिए उपयोगी हो सकता है या नहीं.',
+
+qExistingSolar:'आप अपने मौजूदा सोलर सिस्टम के बारे में क्या जानते हैं?',
+simpleDetails:'साधारण जानकारी पर्याप्त है.',
+solarSize:'लगभग सोलर आकार',
+monthlyGeneration:'मासिक उत्पादन',
+battery:'बैटरी?',
+
+qRoof:'सोलर के लिए आपके पास कितनी छत की जगह है?',
+closestAnswer:'सबसे सही विकल्प चुनें।',
+goodRoof:'अच्छी छत की जगह',
+someRoof:'कुछ छत की जगह',
+littleRoof:'बहुत कम जगह',
+notSure:'पता नहीं',
+
+solarDisclaimer:'☀️ अंतिम सोलर आकार छत की मजबूती, छाया और स्थानीय परिस्थितियों की जाँच के बाद योग्य विशेषज्ञ द्वारा तय किया जाना चाहिए।',
+
+analyzeGenerate:'ऊर्जा का विश्लेषण करें और रिपोर्ट बनाएं',
+
+results:'परिणाम',
+energyAnalysis:'आपका ऊर्जा विश्लेषण',
+processedAnswers:'SAVEN ने आपके उत्तरों का विश्लेषण कर लिया है.',
+estimatedDaily:'अनुमानित दैनिक उपयोग',
+energyByEquipment:'उपकरण के अनुसार ऊर्जा उपयोग',
+openFullReport:'पूरी रिपोर्ट खोलें',
+
+solarFeasibility:'सोलर संभावना',
+solarInitial:'यह केवल प्रारंभिक अनुमान है। अंतिम आकार के लिए साइट जाँच आवश्यक है।',
+initialRecommendation:'प्रारंभिक सुझाव',
+dailyNeed:'दैनिक आवश्यकता',
+possibleSystem:'संभावित सिस्टम आकार',
+gridReduction:'ग्रिड उपयोग में संभावित कमी',
+providerRecommendations:'सोलर प्रदाता सुझाव',
+dummyVendors:'ये केवल UI परीक्षण के लिए डेमो कार्ड हैं। उपयोग से पहले सत्यापित डेटा इस्तेमाल करें।',
+
+finalReport:'अंतिम रिपोर्ट',
+savenAuditReport:'SAVEN ऊर्जा ऑडिट रिपोर्ट',
+reportDescription:'सुझाव, खपत विवरण और ऊर्जा बचत के सुझाव।',
+readReportSummary:'रिपोर्ट सारांश सुनें',
+energyAuditReport:'ऊर्जा ऑडिट रिपोर्ट',
+recommendations:'सुझाव',
+solarRecommendation:'सोलर सुझाव',
+savingTips:'ऊर्जा बचत के सुझाव',
+tip1:'जब आवश्यकता न हो तो उपकरण बंद कर दें।',
+tip2:'ऊर्जा-कुशल LED लाइट का उपयोग करें।',
+tip3:'फ्रिज, मोटर और पंप का नियमित रखरखाव करें।',
+tip4:'सुधार के बाद अपने मासिक बिजली बिल को ट्रैक करें।',
+savePDF:'प्रिंट / PDF में सेव करें',
+readSummary:'सारांश सुनें',
+readCompleteReport:'पूरी रिपोर्ट सुनें',
+back:'वापस',
+stopReading:'पढ़ना रोकें',
+readCompleteAnalysis:'पूरी विश्लेषण रिपोर्ट सुनें'
+
+}
+
+};
+
+
+/* =====================================================
+   LANGUAGE CHANGE
+===================================================== */
+
+function applyLanguage(){
+
+    const lang=state.lang;
+
+    const dict=T[lang];
+
+    document.documentElement.lang=lang.substring(0,2);
+
+    document.querySelectorAll('[data-i18n]').forEach(el=>{
+
+        const key=el.dataset.i18n;
+
+        if(dict[key]){
+            el.textContent=dict[key];
+        }
+
+    });
+
+    document.getElementById('langBadge')?.remove();
+
+    document.getElementById('topLanguage').value=lang;
+
+    document.querySelectorAll('.langPick').forEach(btn=>{
+
+        btn.classList.toggle(
+            'selected',
+            btn.dataset.lang===lang
+        );
+
+    });
+
+    updateEquipmentQuantityLabels();
+
+    renderAll();
+
+}
+
+
+/* =====================================================
+   SPLASH → LANGUAGE / RESTORE LATEST AUDIT
+===================================================== */
+
+window.addEventListener('load',()=>{
+
+    restoreLatestAudit();
+
+    const savedPage=
+        sessionStorage.getItem(
+            SAVEN_PAGE_KEY
+        );
+
+    const splashSeen=
+        sessionStorage.getItem(
+            'saven_splash_seen'
+        );
+
+    if(splashSeen){
+
+        document.getElementById(
+            'splash'
+        ).style.display='none';
+
+        document.getElementById(
+            'languageScreen'
+        ).style.display='none';
+
+        if(
+            savedPage &&
+            document.getElementById(savedPage)
+        ){
+
+            pageHistory=[
+                'home',
+                savedPage
+            ];
+
+            page(
+                savedPage,
+                false
+            );
+
+        }else{
+
+            renderAll();
+
+        }
+
+    }else{
+
+        setTimeout(()=>{
+
+            document.getElementById(
+                'splash'
+            ).style.display='none';
+
+            document.getElementById(
+                'languageScreen'
+            ).style.display='grid';
+
+            sessionStorage.setItem(
+                'saven_splash_seen',
+                'true'
+            );
+
+        },1250);
+
+    }
+
+});
+/* =====================================================
+   LANGUAGE SCREEN
+===================================================== */
+
+document.querySelectorAll('.langPick').forEach(btn=>{
+
+    btn.onclick=()=>{
+
+        state.lang=btn.dataset.lang;
+
+        document.querySelectorAll('.langPick')
+        .forEach(x=>x.classList.remove('selected'));
+
+        btn.classList.add('selected');
+
+        applyLanguage();
+
+    };
+
+});
+
+
+document.getElementById('continueLang').onclick=()=>{
+
+    document.getElementById('languageScreen').style.display='none';
+
+    document.getElementById('topLanguage').value=state.lang;
+
+};
+
+
+/* =====================================================
+   TOP LANGUAGE DROPDOWN
+===================================================== */
+
+document.getElementById('topLanguage').onchange=function(){
+
+    state.lang=this.value;
+
+    applyLanguage();
+
+};
+
+
+/* =====================================================
+   DRAWER
+===================================================== */
+
+const drawer=document.getElementById('drawer');
+
+const shade=document.getElementById('shade');
+
+
+function closeDrawer(restoreFocus=false){
+
+    drawer.classList.remove('open');
+
+    shade.classList.remove('show');
+
+    drawer.setAttribute('aria-hidden','true');
+    drawer.inert=true;
+    document.getElementById('open')
+        .setAttribute('aria-expanded','false');
+
+    if(restoreFocus)
+        document.getElementById('open').focus();
+
+}
+
+
+document.getElementById('open').onclick=()=>{
+
+    drawer.inert=false;
+    drawer.setAttribute('aria-hidden','false');
+    drawer.classList.add('open');
+
+    shade.classList.add('show');
+
+    document.getElementById('open')
+        .setAttribute('aria-expanded','true');
+
+    document.getElementById('close').focus();
+
+};
+
+
+document.getElementById('close').onclick=()=>closeDrawer(true);
+
+shade.onclick=()=>closeDrawer(true);
+
+document.addEventListener('keydown',event=>{
+
+    if(event.key==='Escape' && drawer.classList.contains('open'))
+        closeDrawer(true);
+
+});
+
+
+/* =====================================================
+   PAGE NAVIGATION + BACK HISTORY
+===================================================== */
+
+let pageHistory=['home'];
+const SAVEN_PAGE_KEY='saven_current_page';
+function currentPageId(){
+
+    return document.querySelector('.page.active')?.id || 'home';
+
+}
+
+function page(id,addToHistory=true){
+
+    const current=currentPageId();
+
+    if(current===id){
+        closeDrawer();
+        return;
+    }
+
+    stopSpeech();
+
+    if(addToHistory){
+
+        const last=pageHistory[pageHistory.length-1];
+
+        if(last!==id)
+            pageHistory.push(id);
+
+    }
+
+    document.querySelectorAll('.page').forEach(p=>{
+
+        p.classList.toggle(
+            'active',
+            p.id===id
+        );
+        
+    });
+    document.querySelectorAll('[data-page]').forEach(button=>{
+        if(button.closest('.drawer')){
+            if(button.dataset.page===id)
+                button.setAttribute('aria-current','page');
+            else
+                button.removeAttribute('aria-current');
+        }
+    });
+    sessionStorage.setItem(
+    SAVEN_PAGE_KEY,
+    id
+);
+
+    closeDrawer();
+
+    window.scrollTo({
+        top:0,
+        behavior:'auto'
+    });
+
+    if(id==='dashboard')
+        renderDashboard();
+
+    if(id==='solar')
+        renderSolar();
+
+    if(id==='report')
+        renderReport();
+
+}
+
+function goBack(){
+
+    stopSpeech();
+
+    if(pageHistory.length<=1){
+
+        if(currentPageId()!=='home')
+            page('home',false);
+
+        return;
+
+    }
+
+    pageHistory.pop();
+
+    const previous=
+        pageHistory[pageHistory.length-1] || 'home';
+
+    page(previous,false);
+
+}
+
+
+/* =====================================================
+   PAGE NAVIGATION CLICK HANDLER
+===================================================== */
+
+document.addEventListener('click',e=>{
+
+    const navButton=e.target.closest('[data-page]');
+
+    if(!navButton)
+        return;
+
+    const targetPage=navButton.dataset.page;
+
+    if(!targetPage)
+        return;
+
+    page(targetPage,true);
+
+});
+
+
+/* =====================================================
+   SPEECH TEXT + STOP CONTROL
+===================================================== */
+
+let speechQueue=[];
+let speechIndex=0;
+let speechSpeaking=false;
+
+function setSpeechControl(visible,text){
+
+    const box=document.getElementById('speechControl');
+
+    const label=document.getElementById('speechNow');
+
+    if(label && text)
+        label.textContent=text;
+
+    if(box)
+        box.classList.toggle('show',!!visible);
+
+}
+
+function stopSpeech(statusText){
+
+    speechQueue=[];
+    speechIndex=0;
+    speechSpeaking=false;
+
+    if('speechSynthesis' in window)
+        speechSynthesis.cancel();
+
+    setSpeechControl(false);
+
+    if(statusText){
+
+        const label=
+            document.getElementById('speechNow');
+
+        if(label)
+            label.textContent=statusText;
+
+    }
+
+}
+
+function splitSpeechText(text,maxChars=220){
+
+    const clean=
+        String(text||'')
+        .replace(/\s+/g,' ')
+        .trim();
+
+    if(!clean)
+        return [];
+
+    const sentences=
+        clean.match(
+            /[^.!?。！？]+[.!?。！？]?/g
+        ) || [clean];
+
+    const chunks=[];
+    let current='';
+
+    sentences.forEach(sentence=>{
+
+        const part=sentence.trim();
+
+        if(!part)
+            return;
+
+        if(
+            (current+' '+part)
+            .trim()
+            .length<=maxChars
+        ){
+
+            current=
+                (current+' '+part)
+                .trim();
+
+            return;
+
+        }
+
+        if(current)
+            chunks.push(current);
+
+        if(part.length<=maxChars){
+
+            current=part;
+
+            return;
+
+        }
+
+        const words=part.split(' ');
+
+        let piece='';
+
+        words.forEach(word=>{
+
+            if(
+                (piece+' '+word)
+                .trim()
+                .length<=maxChars
+            ){
+
+                piece=
+                    (piece+' '+word)
+                    .trim();
+
+            }else{
+
+                if(piece)
+                    chunks.push(piece);
+
+                piece=word;
+
+            }
+
+        });
+
+        current=piece;
+
+    });
+
+    if(current)
+        chunks.push(current);
+
+    return chunks;
+
+}
+
+function speak(text){
+
+    if(!('speechSynthesis' in window)){
+
+        alert(
+            'Text-to-speech is not supported in this browser.'
+        );
+
+        return;
+
+    }
+
+    stopSpeech();
+
+    speechQueue=splitSpeechText(text);
+
+    speechIndex=0;
+
+    if(!speechQueue.length)
+        return;
+
+    speechSpeaking=true;
+
+    const readingLabel=
+        state.lang==='te-IN'
+        ?'చదువుతోంది...'
+        :
+        state.lang==='hi-IN'
+        ?'पढ़ रहा है...'
+        :
+        'Reading...';
+
+    setSpeechControl(
+        true,
+        readingLabel
+    );
+
+    speakNextChunk();
+
+}
+
+function speakNextChunk(){
+
+    if(
+        !speechSpeaking ||
+        speechIndex>=speechQueue.length
+    ){
+
+        const done=
+            state.lang==='te-IN'
+            ?'పఠనం పూర్తయింది.'
+            :
+            state.lang==='hi-IN'
+            ?'पढ़ना पूरा हुआ।'
+            :
+            'Reading completed.';
+
+        speechSpeaking=false;
+
+        setSpeechControl(
+            false,
+            done
+        );
+
+        return;
+
+    }
+
+    const u=
+        new SpeechSynthesisUtterance(
+            speechQueue[speechIndex]
+        );
+
+    u.lang=state.lang;
+
+    u.rate=.85;
+
+    u.pitch=1;
+
+    u.onend=()=>{
+
+        if(!speechSpeaking)
+            return;
+
+        speechIndex++;
+
+        speakNextChunk();
+
+    };
+
+    u.onerror=()=>{
+
+        if(!speechSpeaking)
+            return;
+
+        speechIndex++;
+
+        speakNextChunk();
+
+    };
+
+    speechSynthesis.speak(u);
+
+}
+
+document.getElementById('stopSpeech')?.addEventListener(
+    'click',
+    ()=>{
+
+        const stopped=
+            state.lang==='te-IN'
+            ?'చదవడం ఆపబడింది.'
+            :
+            state.lang==='hi-IN'
+            ?'पढ़ना रोक दिया गया।'
+            :
+            'Reading stopped.';
+
+        stopSpeech(stopped);
+
+    }
+);
+
+window.addEventListener(
+    'beforeunload',
+    ()=>stopSpeech()
+);
+
+document.addEventListener(
+    'visibilitychange',
+    ()=>{
+        if(document.hidden)
+            stopSpeech();
+    }
+);
+
+
+/* =====================================================
+   QUESTION SPEAKING
+===================================================== */
+
+document.addEventListener('click',e=>{
+
+    const button=e.target.closest('.speak');
+
+    if(!button)
+        return;
+
+    const key=button.dataset.sayKey;
+
+    if(key && T[state.lang][key]){
+
+        speak(
+            T[state.lang][key]
+        );
+
+    }
+
+});
+
+
+/* =====================================================
+   VOICE INPUT FOR EVERY QUESTION
+===================================================== */
+
+let activeRecognition=null;
+
+const numberWords={
+
+    zero:0,
+    one:1,
+    two:2,
+    three:3,
+    four:4,
+    five:5,
+
+    six:6,
+    seven:7,
+    eight:8,
+    nine:9,
+    ten:10,
+
+    eleven:11,
+    twelve:12,
+    thirteen:13,
+    fourteen:14,
+
+    fifteen:15,
+    sixteen:16,
+    seventeen:17,
+    eighteen:18,
+
+    nineteen:19,
+    twenty:20,
+
+    thirty:30,
+    forty:40,
+    fifty:50,
+    sixty:60,
+    seventy:70,
+    eighty:80,
+    ninety:90,
+
+    "one two":12,
+    "one hundred":100
+
+};
+
+function normalizeVoiceText(text){
+
+    return String(text||'')
+        .toLowerCase()
+        .replace(/[.,!?;:]/g,' ')
+        .replace(/\s+/g,' ')
+        .trim();
+
+}
+
+function numberFromText(text){
+
+    const clean=
+        normalizeVoiceText(text);
+
+    const digit=
+        clean.match(
+            /\b\d+(?:\.\d+)?\b/
+        );
+
+    if(digit)
+        return Number(digit[0]);
+
+    for(
+        const [word,value]
+        of Object.entries(numberWords)
+    ){
+
+        if(clean.includes(word))
+            return value;
+
+    }
+
+    return null;
+
+}
+
+function setVoiceStatus(id,message){
+
+    const el=document.getElementById(id);
+
+    if(el)
+        el.textContent=message||'';
+
+}
+
+function getVoiceMessages(){
+
+    return state.lang==='te-IN'
+        ? {
+
+            listening:'వింటున్నాను... మాట్లాడండి.',
+
+            done:'వాయిస్ సమాధానం తీసుకున్నాను.',
+
+            notFound:
+                'సమాధానం అర్థం కాలేదు. మళ్లీ మాట్లాడండి లేదా టైప్ చేయండి.',
+
+            unsupported:
+                'ఈ బ్రౌజర్‌లో వాయిస్ ఇన్‌పుట్ అందుబాటులో లేదు.'
+
+        }
+        :
+        state.lang==='hi-IN'
+        ? {
+
+            listening:'सुन रहा हूँ... बोलिए।',
+
+            done:'वॉइस उत्तर ले लिया गया है।',
+
+            notFound:
+                'उत्तर समझ नहीं आया। फिर से बोलें या टाइप करें।',
+
+            unsupported:
+                'इस ब्राउज़र में वॉइस इनपुट उपलब्ध नहीं है।'
+
+        }
+        : {
+
+            listening:'Listening... speak your answer.',
+
+            done:'Voice answer captured.',
+
+            notFound:
+                'I could not understand that answer. Speak again or type it.',
+
+            unsupported:
+                'Voice input is not available in this browser.'
+
+        };
+
+}
+
+function startRecognition(
+    onResult,
+    statusId,
+    button
+){
+
+    const SR=
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    if(!SR){
+
+        const m=getVoiceMessages();
+
+        setVoiceStatus(
+            statusId,
+            m.unsupported
+        );
+
+        speak(m.unsupported);
+
+        return;
+
+    }
+
+    if(activeRecognition){
+
+        try{
+            activeRecognition.abort();
+        }catch(e){}
+
+        activeRecognition=null;
+
+    }
+
+    const recognition=new SR();
+
+    activeRecognition=recognition;
+
+    recognition.lang=state.lang;
+
+    recognition.interimResults=false;
+
+    recognition.maxAlternatives=1;
+
+    if(button)
+        button.classList.add('listening');
+
+    const m=getVoiceMessages();
+
+    setVoiceStatus(
+        statusId,
+        m.listening
+    );
+
+    recognition.onresult=e=>{
+
+        const transcript=
+            e.results?.[0]?.[0]?.transcript || '';
+
+        if(transcript)
+            onResult(transcript);
+
+    };
+
+    recognition.onerror=()=>{
+
+        setVoiceStatus(
+            statusId,
+            m.notFound
+        );
+
+    };
+
+    recognition.onend=()=>{
+
+        if(button)
+            button.classList.remove('listening');
+
+        if(activeRecognition===recognition)
+            activeRecognition=null;
+
+    };
+
+    try{
+
+        recognition.start();
+
+    }catch(error){
+
+        if(button)
+            button.classList.remove('listening');
+
+        setVoiceStatus(
+            statusId,
+            m.notFound
+        );
+
+    }
+
+}
+
+function findEquipmentBySpeech(transcript){
+
+    const t=
+        normalizeVoiceText(transcript);
+
+    const aliases={
+
+        Fan:[
+            'fan',
+            'fans',
+            'ఫ్యాన్',
+            'ప్యాన్',
+            'पंखा',
+            'पंखे'
+        ],
+
+        Light:[
+            'light',
+            'lights',
+            'లైట్',
+            'లైటు',
+            'लाइट',
+            'बल्ब'
+        ],
+
+        AC:[
+            'ac',
+            'a c',
+            'air conditioner',
+            'air conditioning',
+            'ఏసీ',
+            'एसी'
+        ],
+
+        Refrigerator:[
+            'refrigerator',
+            'fridge',
+            'రిఫ్రిజిరేటర్',
+            'ఫ్రిజ్',
+            'फ्रिज',
+            'रेफ्रिजरेटर'
+        ],
+
+        Cooler:[
+            'cooler',
+            'కూలర్',
+            'कूलर'
+        ],
+
+        'Water Pump':[
+            'water pump',
+            'pump',
+            'నీటి పంపు',
+            'పంపు',
+            'पानी का पंप',
+            'पंप'
+        ],
+
+        'Rice Mill':[
+            'rice mill',
+            'rice milling',
+            'రైస్ మిల్',
+            'బియ్యం మిల్లు',
+            'राइस मिल'
+        ],
+
+        Motor:[
+            'motor',
+            'మోటార్',
+            'मोटर'
+        ],
+
+        Computer:[
+            'computer',
+            'computers',
+            'కంప్యూటర్',
+            'कंप्यूटर'
+        ],
+
+        TV:[
+            'tv',
+            't v',
+            'television',
+            'టీవీ',
+            'టెలివిజన్',
+            'टीवी',
+            'टेलीविजन'
+        ],
+
+        Other:[
+            'other',
+            'ఇతర',
+            'अन्य'
+        ]
+
+    };
+
+    const found=[];
+
+    for(
+        const [name,list]
+        of Object.entries(aliases)
+    ){
+
+        if(
+            list.some(
+                a=>t.includes(
+                    normalizeVoiceText(a)
+                )
+            )
+        ){
+
+            found.push(name);
+
+        }
+
+    }
+
+    return found;
+
+}
+
+function quantityNearEquipment(
+    transcript,
+    name
+){
+
+    const t=
+        normalizeVoiceText(transcript);
+
+    const aliases={
+
+        Fan:[
+            'fan',
+            'fans',
+            'ఫ్యాన్',
+            'पंखा',
+            'पंखे'
+        ],
+
+        Light:[
+            'light',
+            'lights',
+            'లైట్',
+            'लाइट'
+        ],
+
+        AC:[
+            'ac',
+            'a c',
+            'air conditioner',
+            'ఏసీ',
+            'एसी'
+        ],
+
+        Refrigerator:[
+            'refrigerator',
+            'fridge',
+            'రిఫ్రిజిరేటర్',
+            'ఫ్రిజ్',
+            'फ्रिज'
+        ],
+
+        Cooler:[
+            'cooler',
+            'కూలర్',
+            'कूलर'
+        ],
+
+        'Water Pump':[
+            'water pump',
+            'pump',
+            'నీటి పంపు',
+            'పంపు',
+            'पानी का पंप',
+            'पंप'
+        ],
+
+        'Rice Mill':[
+            'rice mill',
+            'రైస్ మిల్',
+            'बिय्यं मिल्लु',
+            'राइस मिल'
+        ],
+
+        Motor:[
+            'motor',
+            'మోటార్',
+            'मोटर'
+        ],
+
+        Computer:[
+            'computer',
+            'కంప్యూటర్',
+            'कंप्यूटर'
+        ],
+
+        TV:[
+            'tv',
+            't v',
+            'television',
+            'టీవీ',
+            'टीवी'
+        ],
+
+        Other:[
+            'other',
+            'ఇతర',
+            'अन्य'
+        ]
+
+    };
+
+    const terms=
+        aliases[name] || [name.toLowerCase()];
+
+    let pos=-1;
+    let matched='';
+
+    for(const term of terms){
+
+        const i=
+            t.indexOf(
+                normalizeVoiceText(term)
+            );
+
+        if(
+            i!==-1 &&
+            (
+                pos===-1 ||
+                i<pos
+            )
+        ){
+
+            pos=i;
+
+            matched=
+                normalizeVoiceText(term);
+
+        }
+
+    }
+
+    if(pos===-1)
+        return null;
+
+    const before=
+        t.slice(
+            Math.max(0,pos-30),
+            pos
+        );
+
+    const after=
+        t.slice(
+            pos+matched.length,
+            pos+matched.length+30
+        );
+
+    const nBefore=
+        numberFromText(before);
+
+    const nAfter=
+        numberFromText(after);
+
+    return nBefore ?? nAfter ?? 1;
+
+}
+
+function updateQuantityInputs(){
+
+    updateEquipmentQuantityLabels();
+
+    updateEquipmentHours();
+
+}
+
+function handleEquipmentVoice(transcript){
+
+    const selected=
+        findEquipmentBySpeech(transcript);
+
+    if(!selected.length){
+
+        setVoiceStatus(
+            'equipmentVoiceStatus',
+            getVoiceMessages().notFound
+        );
+
+        return;
+
+    }
+
+    document
+        .querySelectorAll('.checks input')
+        .forEach(input=>{
+
+            input.checked=
+                selected.includes(
+                    input.value
+                );
+
+        });
+
+    selected.forEach(name=>{
+
+        state.quantities[name]=Math.max(
+
+            1,
+
+            Math.min(
+                100,
+                quantityNearEquipment(
+                    transcript,
+                    name
+                ) ||
+                state.quantities[name] ||
+                1
+            )
+
+        );
+
+    });
+
+    updateQuantityInputs();
+
+    setVoiceStatus(
+        'equipmentVoiceStatus',
+        `${getVoiceMessages().done} ${
+            selected.map(translateEquipment).join(', ')
+        }`
+    );
+
+}
+
+function hourNearEquipment(
+    transcript,
+    name
+){
+
+    const t=
+        normalizeVoiceText(transcript);
+
+    const aliases={
+
+        Fan:[
+            'fan',
+            'fans',
+            'ఫ్యాన్',
+            'पंखा',
+            'पंखे'
+        ],
+
+        Light:[
+            'light',
+            'lights',
+            'లైట్',
+            'लाइट'
+        ],
+
+        AC:[
+            'ac',
+            'a c',
+            'air conditioner',
+            'ఏసీ',
+            'एसी'
+        ],
+
+        Refrigerator:[
+            'refrigerator',
+            'fridge',
+            'రిఫ్రిజిరేటర్',
+            'ఫ్రిజ్',
+            'फ्रिज'
+        ],
+
+        Cooler:[
+            'cooler',
+            'కూలర్',
+            'कूलर'
+        ],
+
+        'Water Pump':[
+            'water pump',
+            'pump',
+            'నీటి పంపు',
+            'పంపు',
+            'पानी का पंप',
+            'पंप'
+        ],
+
+        'Rice Mill':[
+            'rice mill',
+            'రైస్ మిల్',
+            'राइस मिल'
+        ],
+
+        Motor:[
+            'motor',
+            'మోటార్',
+            'मोटर'
+        ],
+
+        Computer:[
+            'computer',
+            'కంప్యూటర్',
+            'कंप्यूटर'
+        ],
+
+        TV:[
+            'tv',
+            't v',
+            'television',
+            'టీవీ',
+            'टीवी'
+        ],
+
+        Other:[
+            'other',
+            'ఇతర',
+            'अन्य'
+        ]
+
+    };
+
+    const terms=
+        aliases[name] ||
+        [name.toLowerCase()];
+
+    let bestIndex=-1;
+
+    let bestTerm='';
+
+    for(const term of terms){
+
+        const i=
+            t.indexOf(
+                normalizeVoiceText(term)
+            );
+
+        if(
+            i!==-1 &&
+            (
+                bestIndex===-1 ||
+                i<bestIndex
+            )
+        ){
+
+            bestIndex=i;
+
+            bestTerm=
+                normalizeVoiceText(term);
+
+        }
+
+    }
+
+    if(bestIndex===-1)
+        return null;
+
+    const after=
+        t.slice(
+            bestIndex+bestTerm.length,
+            bestIndex+bestTerm.length+45
+        );
+
+    const before=
+        t.slice(
+            Math.max(0,bestIndex-18),
+            bestIndex
+        );
+
+    return(
+        numberFromText(after) ??
+        numberFromText(before)
+    );
+
+}
+
+function handleHoursVoice(transcript){
+
+    const selected=[
+
+        ...document.querySelectorAll(
+            '.checks input:checked'
+        )
+
+    ].map(x=>x.value);
+
+    if(!selected.length){
+
+        setVoiceStatus(
+            'hoursVoiceStatus',
+            state.lang==='te-IN'
+            ?
+            'ముందుగా 3వ ప్రశ్నలో పరికరాలను ఎంచుకోండి.'
+            :
+            state.lang==='hi-IN'
+            ?
+            'पहले प्रश्न 3 में उपकरण चुनें।'
+            :
+            'First select the appliances in Question 3.'
+        );
+
+        return;
+
+    }
+
+    let captured=0;
+
+    selected.forEach(name=>{
+
+        const h=
+            hourNearEquipment(
+                transcript,
+                name
+            );
+
+        if(h!==null){
+
+            state.hours[name]=Math.max(
+                0,
+                Math.min(
+                    24,
+                    Number(h)
+                )
+            );
+
+            captured++;
+
+        }
+
+    });
+
+    updateEquipmentHours();
+
+    setVoiceStatus(
+        'hoursVoiceStatus',
+        captured
+        ?
+        `${getVoiceMessages().done} ${captured} appliance hour value(s) updated.`
+        :
+        getVoiceMessages().notFound
+    );
+
+}
+
+function setBusinessFromVoice(transcript){
+
+    const t=
+        normalizeVoiceText(transcript);
+
+    const map=[
+
+        [
+            'Grocery shop',
+            [
+                'grocery',
+                'kirana',
+                'కిరాణా',
+                'किराना'
+            ]
+        ],
+
+        [
+            'Food shop',
+            [
+                'food shop',
+                'restaurant',
+                'hotel',
+                'ఆహార దుకాణం',
+                'खाने की दुकान'
+            ]
+        ],
+
+        [
+            'Rice or flour mill',
+            [
+                'rice mill',
+                'flour mill',
+                'రైస్ మిల్',
+                'పిండి మిల్లు',
+                'राइस मिल',
+                'आटा मिल'
+            ]
+        ],
+
+        [
+            'Workshop',
+            [
+                'workshop',
+                'వర్క్‌షాప్',
+                'वर्कशॉप'
+            ]
+        ],
+
+        [
+            'Farm or dairy',
+            [
+                'farm',
+                'dairy',
+                'వ్యవసాయం',
+                'డెయిరీ',
+                'डेयरी',
+                'फार्म'
+            ]
+        ],
+
+        [
+            'Other',
+            [
+                'other',
+                'ఇతర',
+                'अन्य'
+            ]
+        ]
+
+    ];
+
+    const found=
+        map.find(
+            ([value,aliases])=>
+                aliases.some(
+                    a=>t.includes(
+                        normalizeVoiceText(a)
+                    )
+                )
+        );
+
+    if(!found){
+
+        setVoiceStatus(
+            'businessVoiceStatus',
+            getVoiceMessages().notFound
+        );
+
+        return;
+
+    }
+
+    state.business=found[0];
+
+    document
+        .querySelectorAll('#business button')
+        .forEach(button=>{
+
+            button.classList.toggle(
+                'sel',
+                button.dataset.v===state.business
+            );
+
+        });
+
+    setVoiceStatus(
+        'businessVoiceStatus',
+        `${getVoiceMessages().done} ${
+            translateBusinessChoice(
+                state.business
+            )
+        }`
+    );
+
+}
+
+function translateBusinessChoice(value){
+
+    const key={
+
+        'Grocery shop':'grocery',
+
+        'Food shop':'foodShop',
+
+        'Rice or flour mill':'riceMill',
+
+        'Workshop':'workshop',
+
+        'Farm or dairy':'farmDairy',
+
+        'Other':'other'
+
+    }[value];
+
+    return(
+        T[state.lang][key] ||
+        value
+    );
+
+}
+
+function setSolarChoice(value){
+
+    if(value==='yes'){
+
+        document
+            .getElementById('yesSolar')
+            .click();
+
+    }else{
+
+        document
+            .getElementById('noSolar')
+            .click();
+
+    }
+
+}
+
+function handleQuestionVoice(
+    questionType,
+    button
+){
+
+    const statusMap={
+
+        business:'businessVoiceStatus',
+
+        bill:'billVoiceStatus',
+
+        equipment:'equipmentVoiceStatus',
+
+        hours:'hoursVoiceStatus',
+
+        solar:'solarVoiceStatus',
+
+        existingSolar:'existingSolarVoiceStatus',
+
+        roof:'roofVoiceStatus'
+
+    };
+
+    startRecognition(
+        transcript=>{
+
+            const t=
+                normalizeVoiceText(transcript);
+
+            if(questionType==='business'){
+
+                setBusinessFromVoice(
+                    transcript
+                );
+
+                return;
+
+            }
+
+            if(questionType==='bill'){
+
+                const value=
+                    numberFromText(t);
+
+                if(value!==null){
+
+                    document.getElementById(
+                        'bill'
+                    ).value=value;
+
+                    setVoiceStatus(
+                        'billVoiceStatus',
+                        `${getVoiceMessages().done} ₹${value}`
+                    );
+
+                }else{
+
+                    setVoiceStatus(
+                        'billVoiceStatus',
+                        getVoiceMessages().notFound
+                    );
+
+                }
+
+                return;
+
+            }
+
+            if(questionType==='equipment'){
+
+                handleEquipmentVoice(
+                    transcript
+                );
+
+                return;
+
+            }
+
+            if(questionType==='hours'){
+
+                handleHoursVoice(
+                    transcript
+                );
+
+                return;
+
+            }
+
+            if(questionType==='solar'){
+
+                const yesWords=[
+
+                    'yes',
+                    'yeah',
+                    'yep',
+                    'have solar',
+                    'solar ఉంది',
+                    'ఉంది',
+                    'అవును',
+                    'हाँ',
+                    'हां',
+                    'है'
+
+                ];
+
+                const noWords=[
+
+                    'no',
+                    'not have',
+                    'don t have',
+                    'do not have',
+                    'లేదు',
+                    'లేవు',
+                    'కాదు',
+                    'नहीं',
+                    'नहीं है'
+
+                ];
+
+                if(
+                    noWords.some(
+                        x=>t.includes(
+                            normalizeVoiceText(x)
+                        )
+                    )
+                ){
+
+                    setSolarChoice('no');
+
+                    setVoiceStatus(
+                        'solarVoiceStatus',
+                        getVoiceMessages().done
+                    );
+
+                }else if(
+                    yesWords.some(
+                        x=>t.includes(
+                            normalizeVoiceText(x)
+                        )
+                    )
+                ){
+
+                    setSolarChoice('yes');
+
+                    setVoiceStatus(
+                        'solarVoiceStatus',
+                        getVoiceMessages().done
+                    );
+
+                }else{
+
+                    setVoiceStatus(
+                        'solarVoiceStatus',
+                        getVoiceMessages().notFound
+                    );
+
+                }
+
+                return;
+
+            }
+
+            if(questionType==='roof'){
+
+                const map=[
+
+                    [
+                        'Good roof space',
+                        [
+                            'good roof',
+                            'large roof',
+                            'plenty of roof',
+                            'మంచి పైకప్పు',
+                            'अच्छी छत'
+                        ]
+                    ],
+
+                    [
+                        'Some roof space',
+                        [
+                            'some roof',
+                            'medium roof',
+                            'కొంత పైకప్పు',
+                            'कुछ छत'
+                        ]
+                    ],
+
+                    [
+                        'Very little roof space',
+                        [
+                            'very little roof',
+                            'small roof',
+                            'చాలా తక్కువ',
+                            'बहुत कम'
+                        ]
+                    ],
+
+                    [
+                        'Not sure',
+                        [
+                            'not sure',
+                            'don t know',
+                            'తెలియదు',
+                            'पता नहीं'
+                        ]
+                    ]
+
+                ];
+
+                const found=
+                    map.find(
+                        ([v,aliases])=>
+                            aliases.some(
+                                a=>t.includes(
+                                    normalizeVoiceText(a)
+                                )
+                            )
+                    );
+
+                if(found){
+
+                    state.roof=found[0];
+
+                    document
+                        .querySelectorAll('#roof button')
+                        .forEach(b=>{
+
+                            b.classList.toggle(
+                                'sel',
+                                b.dataset.v===state.roof
+                            );
+
+                        });
+
+                    setVoiceStatus(
+                        'roofVoiceStatus',
+                        `${getVoiceMessages().done} ${found[0]}`
+                    );
+
+                }else{
+
+                    setVoiceStatus(
+                        'roofVoiceStatus',
+                        getVoiceMessages().notFound
+                    );
+
+                }
+
+                return;
+
+            }
+
+            if(questionType==='existingSolar'){
+
+                const kw=
+                    t.match(
+                        /(\d+(?:\.\d+)?)\s*(kw|kilowatt)/
+                    );
+
+                const units=
+                    t.match(
+                        /(\d+(?:\.\d+)?)\s*(units?|kwh|kilowatt hours?)/
+                    );
+
+                if(kw){
+
+                    document
+                        .getElementById('solarSize')
+                        .value=
+                        kw[1]+' kW';
+
+                }
+
+                if(units){
+
+                    document
+                        .getElementById('solarGen')
+                        .value=
+                        units[1]+' units';
+
+                }
+
+                if(t.includes('battery')){
+
+                    if(
+
+                        t.includes('no battery') ||
+                        t.includes('without battery') ||
+                        t.includes('లేదు') ||
+                        t.includes('नहीं')
+
+                    ){
+
+                        document
+                            .getElementById('battery')
+                            .value='No';
+
+                    }else if(
+
+                        t.includes('battery yes') ||
+                        t.includes('with battery') ||
+                        t.includes('battery ఉంది') ||
+                        t.includes('हाँ') ||
+                        t.includes('हां')
+
+                    ){
+
+                        document
+                            .getElementById('battery')
+                            .value='Yes';
+
+                    }
+
+                }
+
+                if(
+                    kw ||
+                    units ||
+                    t.includes('battery')
+                ){
+
+                    setVoiceStatus(
+                        'existingSolarVoiceStatus',
+                        getVoiceMessages().done
+                    );
+
+                }else{
+
+                    setVoiceStatus(
+                        'existingSolarVoiceStatus',
+                        getVoiceMessages().notFound
+                    );
+
+                }
+
+            }
+
+        },
+        statusMap[questionType],
+        button
+    );
+
+}
+
+function startVoiceInput(targetId){
+
+    const input=
+        document.getElementById(targetId);
+
+    if(!input){
+        return;
+    }
+
+    startRecognition(
+        transcript=>{
+
+            input.value=transcript;
+
+            input.dispatchEvent(
+                new Event(
+                    'input',
+                    {
+                        bubbles:true
+                    }
+                )
+            );
+
+            const status=
+                input
+                .closest('.question')
+                ?.querySelector('.voiceStatus');
+
+            if(status)
+                status.textContent=
+                    getVoiceMessages().done;
+
+        },
+        null,
+        null
+    );
+
+}
+
+
+/* =====================================================
+   VOICE BUTTONS
+===================================================== */
+
+document.addEventListener(
+    'click',
+    e=>{
+
+        const questionVoice=
+            e.target.closest('.voiceAnswer');
+
+        if(questionVoice){
+
+            handleQuestionVoice(
+                questionVoice.dataset.voiceQuestion,
+                questionVoice
+            );
+
+            return;
+
+        }
+
+        const button=
+            e.target.closest(
+                '.mic, .dynamicMic'
+            );
+
+        if(!button)
+            return;
+
+        startVoiceInput(
+            button.dataset.target
+        );
+
+    }
+);
+
+
+/* =====================================================
+   BUSINESS CHOICES
+===================================================== */
+
+document
+    .querySelectorAll('#business button')
+    .forEach(button=>{
+
+        button.onclick=()=>{
+
+            document
+                .querySelectorAll(
+                    '#business button'
+                )
+                .forEach(x=>
+                    x.classList.remove('sel')
+                );
+
+            button.classList.add('sel');
+
+            state.business=
+                button.dataset.v;
+
+        };
+
+    });
+
+
+/* =====================================================
+   ROOF CHOICES
+===================================================== */
+
+document
+    .querySelectorAll('#roof button')
+    .forEach(button=>{
+
+        button.onclick=()=>{
+
+            document
+                .querySelectorAll(
+                    '#roof button'
+                )
+                .forEach(x=>
+                    x.classList.remove('sel')
+                );
+
+            button.classList.add('sel');
+
+            state.roof=
+                button.dataset.v;
+
+        };
+
+    });
+
+
+/* =====================================================
+   EQUIPMENT DATA
+===================================================== */
+
+const equipmentData={
+
+    Fan:{
+        watts:75,
+        defaultHours:8,
+        icon:'🌀'
+    },
+
+    Light:{
+        watts:12,
+        defaultHours:6,
+        icon:'💡'
+    },
+
+    AC:{
+        watts:1500,
+        defaultHours:6,
+        icon:'❄️'
+    },
+
+    Refrigerator:{
+        watts:150,
+        defaultHours:24,
+        icon:'❄️'
+    },
+
+    Cooler:{
+        watts:200,
+        defaultHours:8,
+        icon:'🌬️'
+    },
+
+    'Water Pump':{
+        watts:750,
+        defaultHours:3,
+        icon:'💧'
+    },
+
+    'Rice Mill':{
+        watts:2000,
+        defaultHours:5,
+        icon:'⚙️'
+    },
+
+    Motor:{
+        watts:1500,
+        defaultHours:5,
+        icon:'🔩'
+    },
+
+    Computer:{
+        watts:150,
+        defaultHours:7,
+        icon:'💻'
+    },
+
+    TV:{
+        watts:100,
+        defaultHours:5,
+        icon:'📺'
+    },
+
+    Other:{
+        watts:100,
+        defaultHours:5,
+        icon:'➕'
+    }
+
+};
+
+
+/* =====================================================
+   EQUIPMENT QUANTITY + DYNAMIC HOURS
+===================================================== */
+
+document
+    .querySelectorAll('.checks input')
+    .forEach(input=>{
+
+        input.addEventListener(
+            'change',
+            ()=>{
+
+                if(
+                    input.checked &&
+                    !state.quantities[input.value]
+                ){
+
+                    state.quantities[input.value]=1;
+
+                }
+
+                updateEquipmentQuantityLabels();
+
+                updateEquipmentHours();
+
+            }
+        );
+
+    });
+
+function getEquipmentTranslationKey(name){
+
+    return name==='Fan'
+        ?'fan'
+        :
+        name==='Light'
+        ?'light'
+        :
+        name==='AC'
+        ?'ac'
+        :
+        name==='Refrigerator'
+        ?'refrigerator'
+        :
+        name==='Cooler'
+        ?'cooler'
+        :
+        name==='Water Pump'
+        ?'waterPump'
+        :
+        name==='Rice Mill'
+        ?'riceMillOnly'
+        :
+        name==='Motor'
+        ?'motor'
+        :
+        name==='Computer'
+        ?'computer'
+        :
+        name==='TV'
+        ?'tv'
+        :
+        'other';
+
+}
+
+function updateEquipmentQuantityLabels(){
+
+    const area=
+        document.getElementById(
+            'quantityArea'
+        );
+
+    const selected=[
+
+        ...document.querySelectorAll(
+            '.checks input:checked'
+        )
+
+    ].map(x=>x.value);
+
+    area.innerHTML='';
+
+    selected.forEach(name=>{
+
+        if(!state.quantities[name])
+            state.quantities[name]=1;
+
+        const data=
+            equipmentData[name];
+
+        const label=
+            T[state.lang][
+                getEquipmentTranslationKey(
+                    name
+                )
+            ] || name;
+
+        area.innerHTML+=`
+
+        <div class="quantityItem">
+
+            <label>
+
+                ${data.icon}
+
+                ${label}
+
+                <span class="equipmentMeta">
+
+                    ${
+                        state.lang==='te-IN'
+                        ?'ఎన్ని పరికరాలు?'
+                        :
+                        state.lang==='hi-IN'
+                        ?'कितने उपकरण?'
+                        :
+                        'How many?'
+                    }
+
+                </span>
+
+            </label>
+
+            <div class="dynamicInputWrap">
+
+                <input
+                    type="number"
+                    min="1"
+                    max="100"
+                    value="${state.quantities[name]}"
+                    data-equipment="${name}"
+                    aria-label="${label} quantity"
+                >
+
+                <button
+                    class="dynamicMic"
+                    data-target="quantity-${name.replace(/\s/g,'-')}"
+                    title="Say quantity"
+                    type="button">
+
+                    🎙️
+
+                </button>
+
+            </div>
+
+        </div>
+
+        `;
+
+    });
+
+    area
+        .querySelectorAll(
+            'input[data-equipment]'
+        )
+        .forEach(input=>{
+
+            const id=
+                'quantity-' +
+                input.dataset.equipment
+                    .replace(/\s/g,'-');
+
+            input.id=id;
+
+            input.oninput=()=>{
+
+                state.quantities[
+                    input.dataset.equipment
+                ]=Math.max(
+
+                    1,
+
+                    Math.min(
+                        100,
+                        Number(input.value)||1
+                    )
+
+                );
+
+                updateEquipmentHours();
+
+            };
+
+        });
+
+}
+
+function updateEquipmentHours(){
+
+    const area=
+        document.getElementById(
+            'hoursArea'
+        );
+
+    if(!area)
+        return;
+
+    const selected=[
+
+        ...document.querySelectorAll(
+            '.checks input:checked'
+        )
+
+    ].map(x=>x.value);
+
+    area.innerHTML='';
+
+    selected.forEach(name=>{
+
+        const data=
+            equipmentData[name];
+
+        if(
+            state.hours[name]===undefined
+        ){
+
+            state.hours[name]=
+                data.defaultHours;
+
+        }
+
+        const label=
+            T[state.lang][
+                getEquipmentTranslationKey(
+                    name
+                )
+            ] || name;
+
+        const quantity=
+            state.quantities[name] || 1;
+
+        const id=
+            'hours-' +
+            name.replace(/\s/g,'-');
+
+        area.innerHTML+=`
+
+        <label>
+
+            <span>
+
+                ${data.icon} ${label}
+
+                <span class="equipmentMeta">
+
+                    ${quantity}
+
+                    ${
+                        state.lang==='te-IN'
+                        ?'పరికరం(లు)'
+                        :
+                        state.lang==='hi-IN'
+                        ?'उपकरण'
+                        :
+                        'unit(s)'
+                    }
+
+                </span>
+
+            </span>
+
+            <div class="dynamicInputWrap">
+
+                <input
+                    id="${id}"
+                    type="number"
+                    min="0"
+                    max="24"
+                    step="0.5"
+                    value="${state.hours[name]}"
+                    data-hours-equipment="${name}"
+                    aria-label="${label} hours per day"
+                >
+
+                <button
+                    class="dynamicMic"
+                    data-target="${id}"
+                    title="Say hours"
+                    type="button">
+
+                    🎙️
+
+                </button>
+
+            </div>
+
+        </label>
+
+        `;
+
+    });
+
+    area
+        .querySelectorAll(
+            'input[data-hours-equipment]'
+        )
+        .forEach(input=>{
+
+            input.oninput=()=>{
+
+                state.hours[
+                    input.dataset.hoursEquipment
+                ]=Math.max(
+
+                    0,
+
+                    Math.min(
+                        24,
+                        Number(input.value)||0
+                    )
+
+                );
+
+            };
+
+        });
+
+}
+
+
+/* =====================================================
+   SOLAR CHOICE
+===================================================== */
+
+document
+    .getElementById('yesSolar')
+    .onclick=()=>{
+
+        state.solar='yes';
+
+        document
+            .getElementById('yesSolar')
+            .classList.add('sel');
+
+        document
+            .getElementById('noSolar')
+            .classList.remove('sel');
+
+        document
+            .getElementById('solarYesQ')
+            .classList.add('show');
+
+        document
+            .getElementById('solarNoQ')
+            .classList.remove('show');
+
+    };
+
+
+document
+    .getElementById('noSolar')
+    .onclick=()=>{
+
+        state.solar='no';
+
+        document
+            .getElementById('noSolar')
+            .classList.add('sel');
+
+        document
+            .getElementById('yesSolar')
+            .classList.remove('sel');
+
+        document
+            .getElementById('solarNoQ')
+            .classList.add('show');
+
+        document
+            .getElementById('solarYesQ')
+            .classList.remove('show');
+
+    };
+
+
+/* =====================================================
+   BACKEND INTEGRATION & CALCULATION
+===================================================== */
+
+const BACKEND_API_BASE =
+    'http://127.0.0.1:8000/api';
+
+async function calculate(){
+
+    state.bill=
+        Number(
+            document.getElementById('bill').value
+        ) || 2400;
+
+    const selected=[
+
+        ...document.querySelectorAll(
+            '.checks input:checked'
+        )
+
+    ].map(x=>x.value);
+
+    const appliances=
+        selected.map(name=>{
+
+            const data=
+                equipmentData[name] ||
+                {
+                    watts:100,
+                    defaultHours:5
+                };
+
+            const hours=
+                state.hours[name] !== undefined
+                ?
+                Number(state.hours[name])
+                :
+                data.defaultHours;
+
+            const quantity=
+                state.quantities[name] || 1;
+
+            return{
+
+                name:name,
+
+                quantity:quantity,
+
+                hours:hours,
+
+                watts:data.watts
+
+            };
+
+        });
+
+    const payload={
+
+        business:
+            state.business ||
+            'Grocery shop',
+
+        bill:
+            state.bill,
+
+        appliances:
+            appliances,
+
+        solar:
+            state.solar ||
+            'no',
+
+        existing_solar:{
+
+            size:
+                document
+                    .getElementById('solarSize')
+                    ?.value || '',
+
+            monthly_generation:
+                document
+                    .getElementById('solarGen')
+                    ?.value || '',
+
+            battery:
+                document
+                    .getElementById('battery')
+                    ?.value || ''
+
+        },
+
+        roof:
+            state.roof ||
+            'Good roof space',
+
+        lang:
+            state.lang ||
+            'en-IN'
+
+    };
+
+
+    /* Attempt backend API call */
+
+    try{
+
+        const response=
+            await fetch(
+                `${BACKEND_API_BASE}/assessment`,
+                {
+
+                    method:'POST',
+
+                    headers:{
+                        'Content-Type':
+                            'application/json'
+                    },
+
+                    body:
+                        JSON.stringify(payload)
+
+                }
+            );
+
+        if(response.ok){
+
+            const data=
+                await response.json();
+
+            if(
+                data &&
+                data.success
+            ){
+
+                state.daily=
+                    data.daily_kwh;
+
+                state.bill=
+                    data.monthly_bill;
+
+                state.major=
+                    data.major_consumer;
+
+                state.rows=
+                    Array.isArray(
+                        data.appliance_breakdown
+                    )
+                    ?
+                    data.appliance_breakdown.map(
+                        b=>({
+
+                            name:b.name,
+
+                            kwh:Number(b.kwh)||0,
+
+                            quantity:
+                                Number(b.quantity)||1,
+
+                            hours:
+                                Number(b.hours)||0
+
+                        })
+                    )
+                    :
+                    [];
+
+                if(data.recommendations){
+
+                    state.backendRecommendations=
+                        data.recommendations;
+
+                }
+
+                if(data.solar_summary){
+
+                    state.backendSolarSummary=
+                        data.solar_summary;
+
+                }
+
+                if(data.ml_insights){
+
+                    state.backendML=
+                        data.ml_insights;
+
+                }
+
+                /* SAVE THIS COMPLETED AUDIT AS THE LATEST AUDIT */
+
+               state.hasCompletedAudit=true;
+
+saveLatestAudit();
+
+sessionStorage.setItem(
+    'saven_open_dashboard_after_generate',
+    'true'
+);
+
+renderAll();
+
+return;
+
+            }
+
+        }
+
+    }catch(error){
+
+        console.warn(
+            'SAVEN Backend API offline or unreachable. Using local calculation engine.',
+            error
+        );
+
+    }
+
+
+    /* Fallback calculation if backend is unreachable */
+
+    calculateLocalFallback(
+        selected
+    );
+
+}
+
+function calculateLocalFallback(
+    selected
+){
+
+    let rows=[];
+
+    selected.forEach(name=>{
+
+        const data=
+            equipmentData[name] ||
+            {
+                watts:100,
+                defaultHours:5
+            };
+
+        const hours=
+            state.hours[name] !== undefined
+            ?
+            Number(state.hours[name])
+            :
+            data.defaultHours;
+
+        const quantity=
+            state.quantities[name] || 1;
+
+        const kwh=
+            (
+                data.watts *
+                quantity *
+                hours
+            ) / 1000;
+
+        rows.push({
+
+            name:name,
+
+            kwh:kwh,
+
+            quantity:quantity,
+
+            hours:hours
+
+        });
+
+    });
+
+    if(!rows.length){
+
+        rows=[{
+
+            name:'No equipment selected',
+
+            kwh:0,
+
+            quantity:0,
+
+            hours:0
+
+        }];
+
+    }
+
+    rows.sort(
+        (a,b)=>b.kwh-a.kwh
+    );
+
+    state.rows=rows;
+
+    state.daily=
+        Number(
+            rows
+                .reduce(
+                    (sum,row)=>
+                        sum+row.kwh,
+                    0
+                )
+                .toFixed(1)
+        );
+
+    state.major=
+        rows[0].name;
+
+    /* SAVE THIS COMPLETED FALLBACK AUDIT AS THE LATEST AUDIT */
+
+    state.hasCompletedAudit=true;
+
+saveLatestAudit();
+
+sessionStorage.setItem(
+    'saven_open_dashboard_after_generate',
+    'true'
+);
+
+renderAll();
+}
+
+
+/* =====================================================
+   TRANSLATE EQUIPMENT NAME
+===================================================== */
+
+function translateEquipment(name){
+
+    const key=
+        getEquipmentTranslationKey(name);
+
+    return(
+        T[state.lang][key] ||
+        name
+    );
+
+}
+
+
+/* =====================================================
+   RENDER EVERYTHING
+===================================================== */
+
+function renderAll(){
+
+    document.getElementById(
+        'rDaily'
+    ).innerHTML=
+        state.daily +
+        ' <em>kWh</em>';
+
+    document.getElementById(
+        'rBill'
+    ).textContent=
+        '₹' +
+        state.bill
+            .toLocaleString('en-IN');
+
+    document.getElementById(
+        'rMajor'
+    ).textContent=
+        state.major
+        ? translateEquipment(
+            state.major
+        )
+        : '-';
+
+    document.getElementById(
+        'rSolar'
+    ).textContent=
+        state.solar==='no'
+        ?
+        (
+            state.lang==='te-IN'
+            ?'సిఫార్సు చేయబడింది'
+            :
+            state.lang==='hi-IN'
+            ?'सुझावित'
+            :
+            'Recommended'
+        )
+        :
+        (
+            state.lang==='te-IN'
+            ?'సమీక్షించండి'
+            :
+            state.lang==='hi-IN'
+            ?'जाँच करें'
+            :
+            'Review'
+        );
+
+    const max=
+        Math.max(
+            ...state.rows.map(
+                x=>Number(x.kwh)||0
+            ),
+            1
+        );
+
+    document.getElementById(
+        'bars'
+    ).innerHTML=
+        state.rows
+        .map(
+            x=>`
+
+        <div class="bar">
+
+            <span>
+                ${translateEquipment(x.name)}
+            </span>
+
+            <div class="track">
+
+                <i
+                style="
+                    width:${Math.max(
+                        4,
+                        ((Number(x.kwh)||0) / max) * 100
+                    )}%
+                ">
+                </i>
+
+            </div>
+
+            <b>
+                ${(Number(x.kwh)||0).toFixed(1)}
+            </b>
+
+        </div>
+
+        `
+        )
+        .join('');
+
+
+    let message='';
+
+    if(
+        state.solar==='no' &&
+        state.bill>=2000
+    ){
+
+        message=
+            state.lang==='te-IN'
+            ?
+            '<b>☀️ సోలార్ అవకాశం:</b> మీ బిల్లు ఈ డెమో ప్రొఫైల్‌లో ఎక్కువగా ఉంది. రూఫ్‌టాప్ సోలార్ అంచనాను పొందాలని SAVEN సూచిస్తుంది.'
+            :
+            state.lang==='hi-IN'
+            ?
+            '<b>☀️ सोलर अवसर:</b> इस डेमो प्रोफाइल में आपका बिल अपेक्षाकृत अधिक है। SAVEN रूफटॉप सोलर आकलन की सलाह देता है.'
+            :
+            '<b>☀️ Solar opportunity:</b> Your bill is relatively high in this demo profile. SAVEN recommends getting a rooftop solar assessment.';
+
+    }else{
+
+        message=
+            state.lang==='te-IN'
+            ?
+            '<b>💡 ఆదా చేయడం ప్రారంభించండి:</b> మీ ఎక్కువ వినియోగించే పరికరంపై దృష్టి పెట్టండి, అవసరం లేని వినియోగ సమయాన్ని తగ్గించండి మరియు ప్రతి నెల బిల్లును గమనించండి.'
+            :
+            state.lang==='hi-IN'
+            ?
+            '<b>💡 बचत शुरू करें:</b> सबसे अधिक ऊर्जा उपयोग करने वाले उपकरण पर ध्यान दें, अनावश्यक उपयोग का समय कम करें और हर महीने बिल देखें.'
+            :
+            '<b>💡 Start saving:</b> Focus on your biggest consumer, reduce unnecessary operating time and track the bill each month.';
+
+    }
+
+    document.getElementById(
+        'resultMessage'
+    ).innerHTML=message;
+
+    renderDashboard();
+
+    renderSolar();
+
+    renderReport();
+
+}
+
+
+/* =====================================================
+   DASHBOARD
+   USES ONLY THE LATEST COMPLETED AUDIT IN STATE
+===================================================== */
+
+function renderDashboard(){
+
+    document.getElementById(
+        'dDaily'
+    ).innerHTML=
+        state.daily +
+        ' <em>kWh</em>';
+
+    document.getElementById(
+        'dBill'
+    ).textContent=
+        '₹' +
+        state.bill
+            .toLocaleString('en-IN');
+
+    document.getElementById(
+        'dMajor'
+    ).textContent=
+        state.major
+        ? translateEquipment(
+            state.major
+        )
+        : '-';
+
+    document.getElementById(
+        'dSolar'
+    ).textContent=
+        state.solar==='yes'
+        ?
+        (
+            state.lang==='te-IN'
+            ?'ఇన్‌స్టాల్ చేయబడింది'
+            :
+            state.lang==='hi-IN'
+            ?'इंस्टॉल है'
+            :
+            'Installed'
+        )
+        :
+        (
+            state.lang==='te-IN'
+            ?'ఇన్‌స్టాల్ చేయలేదు'
+            :
+            state.lang==='hi-IN'
+            ?'इंस्टॉल नहीं है'
+            :
+            'Not Installed'
+        );
+
+    const max=
+        Math.max(
+            ...state.rows.map(
+                x=>Number(x.kwh)||0
+            ),
+            1
+        );
+
+    document.getElementById(
+        'dashBars'
+    ).innerHTML=
+        '<h3>' +
+        T[state.lang].energyByEquipment +
+        '</h3>' +
+
+        state.rows
+        .map(
+            x=>`
+
+        <div class="bar">
+
+            <span>
+                ${translateEquipment(x.name)}
+            </span>
+
+            <div class="track">
+
+                <i
+                style="
+                    width:${Math.max(
+                        4,
+                        ((Number(x.kwh)||0) / max) * 100
+                    )}%
+                ">
+                </i>
+
+            </div>
+
+            <b>
+                ${(Number(x.kwh)||0).toFixed(1)}
+            </b>
+
+        </div>
+
+        `
+        )
+        .join('');
+
+}
+
+
+/* =====================================================
+   DEMO VENDORS
+===================================================== */
+
+const vendors=[
+
+[
+
+'Demo Solar Provider A',
+'₹45,000–₹65,000 / kW',
+'4.6',
+'Visakhapatnam, Andhra Pradesh',
+'+91 90000 00001'
+
+],
+
+[
+
+'Demo Solar Provider B',
+'₹42,000–₹62,000 / kW',
+'4.5',
+'Andhra Pradesh',
+'+91 90000 00002'
+
+],
+
+[
+
+'Demo Solar Provider C',
+'₹44,000–₹68,000 / kW',
+'4.7',
+'Visakhapatnam, Andhra Pradesh',
+'+91 90000 00003'
+
+],
+
+[
+
+'Demo Solar Provider D',
+'₹40,000–₹60,000 / kW',
+'4.4',
+'Andhra Pradesh',
+'+91 90000 00004'
+
+],
+
+[
+
+'Demo Solar Provider E',
+'₹43,000–₹64,000 / kW',
+'4.6',
+'Andhra Pradesh',
+'+91 90000 00005'
+
+],
+
+[
+
+'Demo Solar Provider F',
+'₹46,000–₹70,000 / kW',
+'4.5',
+'Visakhapatnam, Andhra Pradesh',
+'+91 90000 00006'
+
+]
+
+];
+
+
+/* =====================================================
+   SOLAR
+===================================================== */
+
+function renderSolar(){
+
+    document.getElementById(
+        'sDaily'
+    ).textContent=
+        state.daily +
+        ' kWh';
+
+    const r=
+        Math.max(
+            1,
+            Math.ceil(
+                state.daily/4
+            )
+        );
+
+    document.getElementById(
+        'sRange'
+    ).textContent=
+        r +
+        '–' +
+        (r+1) +
+        ' kW';
+
+    document.getElementById(
+        'solarResult'
+    ).textContent=
+        state.solar==='yes'
+        ?
+        (
+            state.lang==='te-IN'
+            ?'ప్రస్తుత సిస్టమ్'
+            :
+            state.lang==='hi-IN'
+            ?'मौजूदा सिस्टम'
+            :
+            'EXISTING SYSTEM'
+        )
+        :
+        (
+            state.lang==='te-IN'
+            ?'మంచి అవకాశం'
+            :
+            state.lang==='hi-IN'
+            ?'अच्छी संभावना'
+            :
+            'GOOD'
+        );
+
+    document.getElementById(
+        'vendors'
+    ).innerHTML=
+        vendors
+        .map(
+            v=>`
+
+        <article class="vendor">
+
+            <span class="demo">
+                DEMO DATA — VERIFY
+            </span>
+
+            <h4>
+                ${v[0]}
+            </h4>
+
+            <b style="color:#e09b22">
+                ★ ${v[2]} / 5
+            </b>
+
+            <p>
+
+                <b>Indicative price:</b>
+                ${v[1]}
+
+                <br>
+
+                <b>Address:</b>
+                ${v[3]}
+
+                <br>
+
+                <b>Phone:</b>
+                ${v[4]}
+
+            </p>
+
+            <a
+            class="call"
+            href="tel:${v[4].replace(/\s/g,'')}">
+                📞 Call provider
+            </a>
+
+        </article>
+
+        `
+        )
+        .join('');
+
+}
+
+
+/* =====================================================
+   REPORT
+===================================================== */
+
+function renderReport(){
+
+    document.getElementById(
+        'repDaily'
+    ).textContent=
+        state.daily +
+        ' kWh/day';
+
+    document.getElementById(
+        'repBill'
+    ).textContent=
+        '₹' +
+        state.bill
+            .toLocaleString('en-IN') +
+        '/month';
+
+    document.getElementById(
+        'repMajor'
+    ).textContent=
+        state.major
+        ? translateEquipment(
+            state.major
+        )
+        : '-';
+
+    let rec=[];
+
+    const focusText=
+        state.lang==='te-IN'
+        ?
+        `${translateEquipment(state.major)} పై మొదట దృష్టి పెట్టండి. ఇది మీ అంచనా ప్రకారం ఎక్కువగా వినియోగించే పరికరం.`
+        :
+        state.lang==='hi-IN'
+        ?
+        `${translateEquipment(state.major)} पर पहले ध्यान दें। यह आपके अनुमानित उपयोग में सबसे बड़ा ऊर्जा उपभोक्ता है।`
+        :
+        `Focus first on ${translateEquipment(state.major)}, your largest estimated consumer.`;
+
+    rec.push(focusText);
+
+    rec.push(
+        T[state.lang].tip2
+    );
+
+    rec.push(
+        T[state.lang].tip1
+    );
+
+    rec.push(
+        T[state.lang].tip3
+    );
+
+    if(
+        state.solar==='no' &&
+        state.bill>=2000
+    ){
+
+        rec.push(
+
+            state.lang==='te-IN'
+            ?
+            'మీ బిల్లు ఎక్కువగా ఉన్నందున రూఫ్‌టాప్ సోలార్ అంచనాను పరిశీలించండి.'
+            :
+            state.lang==='hi-IN'
+            ?
+            'बिल अपेक्षाकृत अधिक होने के कारण रूफटॉप सोलर आकलन पर विचार करें.'
+            :
+            'Consider a rooftop solar assessment because the current bill is relatively high.'
+
+        );
+
+    }
+
+    document.getElementById(
+        'recs'
+    ).innerHTML=
+        rec
+        .map(
+            x=>`<li>${x}</li>`
+        )
+        .join('');
+
+    document.getElementById(
+        'solarRec'
+    ).innerHTML=
+        state.solar==='no'
+        ?
+        (
+            state.lang==='te-IN'
+            ?
+            '<b>☀️ తదుపరి పరిశీలనకు సోలార్ సిఫార్సు చేయబడింది.</b><br>ప్రస్తుత బిల్లు ఎక్కువగా ఉంది. పైకప్పు స్థలం పరిశీలించి ధృవీకరించిన కోట్ పొందండి.'
+            :
+            state.lang==='hi-IN'
+            ?
+            '<b>☀️ आगे की जाँच के लिए सोलर की सलाह दी जाती है।</b><br>वर्तमान बिल अपेक्षाकृत अधिक है। छत की जगह जाँचें और सत्यापित कोटेशन लें।'
+            :
+            '<b>☀️ Solar recommended for further evaluation.</b><br>Your current bill is relatively high. Check roof space and get a verified local quotation.'
+        )
+        :
+        (
+            state.lang==='te-IN'
+            ?
+            '<b>☀️ ఇప్పటికే సోలార్ ఉంది.</b><br>మార్పులు చేసే ముందు ఉత్పత్తి మరియు సిస్టమ్ పనితీరును పరిశీలించండి.'
+            :
+            state.lang==='hi-IN'
+            ?
+            '<b>☀️ मौजूदा सोलर बताया गया है।</b><br>कोई बदलाव करने से पहले उत्पादन और सिस्टम प्रदर्शन की जाँच करें.'
+            :
+            '<b>☀️ Existing solar reported.</b><br>Review generation and system performance before making changes.'
+        );
+
+}
+
+
+/* =====================================================
+   SPEECH — COMPLETE ANALYSIS + COMPLETE REPORT
+===================================================== */
+
+function buildEquipmentSpeech(){
+
+    return state.rows.length
+
+        ?
+
+        state.rows
+        .map(
+            row=>
+                `${translateEquipment(row.name)}: ${row.quantity} unit(s), ${row.hours} hours per day, estimated ${Number(row.kwh||0).toFixed(1)} kilowatt hours per day.`
+        )
+        .join(' ')
+
+        :
+
+        'No appliance details were entered.';
+
+}
+
+function buildAnalysisSpeech(){
+
+    const resultMessage=
+        document
+            .getElementById(
+                'resultMessage'
+            )
+            ?.innerText || '';
+
+    const solarStatus=
+        state.solar==='no'
+        ?
+
+        (
+            state.lang==='te-IN'
+            ?'సోలార్ పరిశీలనకు సిఫార్సు చేయబడింది.'
+            :
+            state.lang==='hi-IN'
+            ?'सोलर को आगे जाँच के लिए सुझाया गया है.'
+            :
+            'Solar is recommended for further evaluation.'
+        )
+
+        :
+
+        (
+            state.lang==='te-IN'
+            ?'ప్రస్తుత సోలార్ సిస్టమ్‌ను సమీక్షించండి.'
+            :
+            state.lang==='hi-IN'
+            ?'मौजूदा सोलर सिस्टम की समीक्षा करें.'
+            :
+            'Review the existing solar system.'
+        );
+
+    return state.lang==='te-IN'
+
+        ?
+
+        `SAVEN పూర్తి ఎనర్జీ విశ్లేషణ. మీ వ్యాపారం ${translateBusinessChoice(state.business) || 'ఇవ్వలేదు'}. మీ నెలవారీ విద్యుత్ బిల్లు సుమారు ${state.bill} రూపాయలు. మీ అంచనా రోజువారీ విద్యుత్ వినియోగం ${state.daily} కిలోవాట్ గంటలు. మీ ఎక్కువగా వినియోగించే పరికరం ${translateEquipment(state.major)}. పరికరాల వారీగా వివరాలు: ${buildEquipmentSpeech()} ${resultMessage}. ${solarStatus}`
+
+        :
+
+        state.lang==='hi-IN'
+
+        ?
+
+        `SAVEN की पूरी ऊर्जा विश्लेषण रिपोर्ट। आपका व्यवसाय ${translateBusinessChoice(state.business) || 'नहीं बताया गया है'}। आपका मासिक बिजली बिल लगभग ${state.bill} रुपये है। आपकी अनुमानित दैनिक बिजली खपत ${state.daily} किलोवाट घंटा है। आपका सबसे बड़ा ऊर्जा उपभोक्ता ${translateEquipment(state.major)} है। उपकरण विवरण: ${buildEquipmentSpeech()} ${resultMessage}. ${solarStatus}`
+
+        :
+
+        `SAVEN complete energy analysis. Your business is ${translateBusinessChoice(state.business) || 'not specified'}. Your monthly electricity bill is approximately ${state.bill} rupees. Your estimated daily electricity consumption is ${state.daily} kilowatt hours. Your biggest energy consumer is ${translateEquipment(state.major)}. Equipment details: ${buildEquipmentSpeech()} ${resultMessage}. ${solarStatus}`;
+
+}
+
+function buildReportSpeech(){
+
+    const recommendations=
+        [
+            ...document.querySelectorAll(
+                '#recs li'
+            )
+        ]
+        .map(
+            x=>x.innerText
+        )
+        .join(' ');
+
+    const solarRecommendation=
+        document.getElementById(
+            'solarRec'
+        )?.innerText || '';
+
+    const tips=
+        [
+            ...document.querySelectorAll(
+                '#report .report ul:last-of-type li'
+            )
+        ]
+        .map(
+            x=>x.innerText
+        )
+        .join(' ');
+
+    return state.lang==='te-IN'
+
+        ?
+
+        `SAVEN ఎనర్జీ ఆడిట్ పూర్తి రిపోర్ట్. మీ వ్యాపారం ${translateBusinessChoice(state.business) || 'ఇవ్వలేదు'}. మీ నెలవారీ విద్యుత్ బిల్లు సుమారు ${state.bill} రూపాయలు. మీ అంచనా రోజువారీ విద్యుత్ వినియోగం ${state.daily} కిలోవాట్ గంటలు. మీ ఎక్కువగా వినియోగించే పరికరం ${translateEquipment(state.major)}. పరికరాల వివరాలు: ${buildEquipmentSpeech()}. సిఫార్సులు: ${recommendations}. సోలార్ సిఫార్సు: ${solarRecommendation}. ఎనర్జీ ఆదా సూచనలు: ${tips}`
+
+        :
+
+        state.lang==='hi-IN'
+
+        ?
+
+        `SAVEN ऊर्जा ऑडिट की पूरी रिपोर्ट। आपका व्यवसाय ${translateBusinessChoice(state.business) || 'नहीं बताया गया है'}। आपका मासिक बिजली बिल लगभग ${state.bill} रुपये है। आपकी अनुमानित दैनिक बिजली खपत ${state.daily} किलोवाट घंटा है। आपका सबसे बड़ा ऊर्जा उपभोक्ता ${translateEquipment(state.major)} है। उपकरण विवरण: ${buildEquipmentSpeech()}. सुझाव: ${recommendations}. सोलर सुझाव: ${solarRecommendation}. ऊर्जा बचत सुझाव: ${tips}`
+
+        :
+
+        `SAVEN complete energy audit report. Your business is ${translateBusinessChoice(state.business) || 'not specified'}. Your monthly electricity bill is approximately ${state.bill} rupees. Your estimated daily electricity consumption is ${state.daily} kilowatt hours. Your biggest energy consumer is ${translateEquipment(state.major)}. Equipment details: ${buildEquipmentSpeech()}. Recommendations: ${recommendations}. Solar recommendation: ${solarRecommendation}. Energy saving tips: ${tips}`;
+
+}
+
+function readAnalysis(){
+    speak(
+        buildAnalysisSpeech()
+    );
+}
+
+function readReport(){
+    speak(
+        buildReportSpeech()
+    );
+}
+
+document
+    .getElementById('read')
+    ?.addEventListener(
+        'click',
+        readReport
+    );
+
+document
+    .getElementById('read2')
+    ?.addEventListener(
+        'click',
+        readReport
+    );
+
+document
+    .getElementById('readAnalysis')
+    ?.addEventListener(
+        'click',
+        readAnalysis
+    );
+
+
+/* =====================================================
+   ANALYZE BUTTON
+===================================================== */
+
+document
+    .getElementById('analyze')
+    .onclick=async(e)=>{
+
+        e.preventDefault();
+
+        stopSpeech();
+
+        const analyzeButton=
+            document.getElementById(
+                'analyze'
+            );
+
+        if(analyzeButton.disabled)
+            return;
+
+        analyzeButton.disabled=true;
+
+        const originalText=
+            analyzeButton.innerHTML;
+
+        analyzeButton.innerHTML=
+            '⏳ Analyzing...';
+
+        try{
+
+            /*
+                Wait until the backend/local calculation
+                is completely finished.
+            */
+
+           await calculate();
+
+/*
+    After generating the audit,
+    show the Dashboard page first.
+*/
+page('dashboard');
+
+document
+    .getElementById('dashboard')
+    ?.scrollIntoView({
+        behavior:'smooth',
+        block:'start'
+    });
+
+        }catch(error){
+
+            console.error(
+                'SAVEN analysis error:',
+                error
+            );
+
+            alert(
+
+                state.lang==='te-IN'
+
+                ?
+
+                'విశ్లేషణలో సమస్య వచ్చింది. దయచేసి మళ్లీ ప్రయత్నించండి.'
+
+                :
+
+                state.lang==='hi-IN'
+
+                ?
+
+                'विश्लेषण में समस्या आई। कृपया फिर से प्रयास करें।'
+
+                :
+
+                'There was a problem generating the analysis. Please try again.'
+
+            );
+
+        }finally{
+
+            analyzeButton.disabled=false;
+
+            analyzeButton.innerHTML=
+                originalText;
+
+        }
+
+    };
+
+
+/* =====================================================
+   INITIAL RENDER
+   No dummy audit data.
+   Latest generated audit comes from state/sessionStorage.
+===================================================== */
+
+renderDashboard();
+
+renderSolar();
+
+renderReport();
+
+
+/* =====================================================
+   INITIAL LANGUAGE
+===================================================== */
+
+applyLanguage();
+
+/* Lightweight motion that follows the existing solar artwork and page flow. */
+const heroArt=document.querySelector('.heroArt.saven-hero-image');
+const heroImage=heroArt?.querySelector('.saven-image');
+const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+
+if(heroArt && heroImage && !reducedMotion.matches &&
+   window.matchMedia('(pointer: fine)').matches){
+    let motionFrame=0;
+
+    heroArt.addEventListener('pointermove',event=>{
+        const bounds=heroArt.getBoundingClientRect();
+        const x=(event.clientX-bounds.left)/bounds.width-.5;
+        const y=(event.clientY-bounds.top)/bounds.height-.5;
+
+        cancelAnimationFrame(motionFrame);
+        motionFrame=requestAnimationFrame(()=>{
+            heroImage.style.setProperty('--tilt-x',`${-y*3}deg`);
+            heroImage.style.setProperty('--tilt-y',`${x*3}deg`);
+            heroImage.style.setProperty('--image-x',`${x*-5}px`);
+            heroImage.style.setProperty('--image-y',`${y*-5}px`);
+        });
+    });
+
+    heroArt.addEventListener('pointerleave',()=>{
+        cancelAnimationFrame(motionFrame);
+        heroImage.style.setProperty('--tilt-x','0deg');
+        heroImage.style.setProperty('--tilt-y','0deg');
+        heroImage.style.setProperty('--image-x','0px');
+        heroImage.style.setProperty('--image-y','0px');
+    });
+}
+
+const revealTargets=document.querySelectorAll(
+    '.heroText,.heroArt,.quick > button,.heading,.question,.stat,.resultbox,'+
+    '.solarbox,.vendor,.report,.reportHead,.reportStats > div'
+);
+
+if('IntersectionObserver' in window && !reducedMotion.matches){
+    const revealObserver=new IntersectionObserver(entries=>{
+        entries.forEach(entry=>{
+            if(entry.isIntersecting){
+                entry.target.classList.add('is-visible');
+                revealObserver.unobserve(entry.target);
+            }
+        });
+    },{threshold:.08,rootMargin:'0px 0px -24px 0px'});
+
+    revealTargets.forEach((element,index)=>{
+        element.classList.add('will-reveal');
+        element.style.setProperty('--reveal-delay',`${Math.min(index%4,3)*75}ms`);
+        revealObserver.observe(element);
+    });
+}
+
+document.querySelector('.footer-top')?.addEventListener('click',()=>{
+    window.scrollTo({top:0,behavior:reducedMotion.matches?'auto':'smooth'});
+});
+
+</script>
+
+</body>
+</html>
